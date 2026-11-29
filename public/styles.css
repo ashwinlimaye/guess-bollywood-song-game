@@ -1557,6 +1557,33 @@ body.header-hidden .sticky-add {
   line-height: 1.5;
 }
 
+.cast-watch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.cast-spinner {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: cast-spin 0.9s linear infinite;
+}
+
+@keyframes cast-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cast-spinner { animation: none; }
+}
+
 .cast-secondary {
   display: flex;
   flex-direction: column;

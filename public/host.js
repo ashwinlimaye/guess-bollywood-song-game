@@ -17,6 +17,8 @@ const els = {
   castShareBtn: document.getElementById('cast-share-btn'),
   castCopyBtn: document.getElementById('cast-copy-btn'),
   castOpenHereBtn: document.getElementById('cast-open-here-btn'),
+  castChromecastBtn: document.getElementById('cast-chromecast-btn'),
+  castWatchRow: document.getElementById('cast-watch-row'),
   castFallbackNote: document.getElementById('cast-fallback-note'),
   castIosTip: document.getElementById('cast-ios-tip'),
   castDesktopTip: document.getElementById('cast-desktop-tip'),
@@ -95,6 +97,8 @@ let terminal = false;
 let starterPlaylists = new Map();
 let castAppId = '';
 let castReady = false;
+let castState = '';
+let castWatchActive = false;
 
 const CAST_JOIN_NAMESPACE = 'urn:x-cast:com.guesssong.game';
 
@@ -125,6 +129,39 @@ function applyDesktopGuidance() {
   els.castDesktopTip.textContent = isSafariDesktop
     ? "Open the TV display in a new tab, then use Safari's AirPlay button (or Control Center → Screen Mirroring) to send it to an Apple TV."
     : "Open the TV display in a new tab, then use your browser's Cast menu (Chrome: ⋮ → Cast, save and share → Cast) to send that tab to your TV.";
+}
+
+// Cast state is reported by Chrome; a sender page cannot enumerate devices or
+// start a session without opening Chrome's own picker. Watching the state lets
+// us keep the spinner in our dialog and only hand off when a TV is available.
+function castCastState() {
+  const context = window.cast?.framework?.CastContext?.getInstance?.();
+  return typeof context?.getCastState === 'function' ? String(context.getCastState() || '') : '';
+}
+
+function updateCastWatch() {
+  const { CastState } = window.cast?.framework || {};
+  const context = window.cast?.framework?.CastContext?.getInstance?.();
+  const connected = castState === (CastState?.CONNECTED || 'CONNECTED')
+    || Boolean(context?.getCurrentSession?.());
+  const noDevices = castState === (CastState?.NO_DEVICES_AVAILABLE || 'NO_DEVICES_AVAILABLE');
+  const watching = castWatchActive && !connected;
+  const found = watching && !noDevices;
+  if (els.castWatchRow) els.castWatchRow.hidden = !watching || found;
+  if (els.castChromecastBtn) els.castChromecastBtn.hidden = !found;
+}
+
+function startCastWatch() {
+  if (!castReady || isIosDevice) return;
+  castWatchActive = true;
+  castState = castCastState();
+  updateCastWatch();
+}
+
+function stopCastWatch() {
+  if (!castWatchActive) return;
+  castWatchActive = false;
+  updateCastWatch();
 }
 
 function tabPanelFor(tab) {
@@ -781,7 +818,13 @@ async function initCast() {
         window.cast.framework.CastContextEventType.SESSION_STATE_CHANGED,
         onCastSessionStateChanged
       );
+      context.addEventListener(
+        window.cast.framework.CastContextEventType.CAST_STATE_CHANGED,
+        onCastStateChanged
+      );
+      castState = typeof context.getCastState === 'function' ? String(context.getCastState() || '') : '';
       castReady = true;
+      updateCastWatch();
     } catch {
       castReady = false;
     }
@@ -805,22 +848,35 @@ function joinCastSession(session) {
   }
 }
 
+function onCastStateChanged(event) {
+  if (!castReady || !event?.castState) return;
+  castState = String(event.castState);
+  const { CastState } = window.cast?.framework || {};
+  if (castState === (CastState?.CONNECTED || 'CONNECTED')) castWatchActive = false;
+  updateCastWatch();
+}
+
 function onCastSessionStateChanged(event) {
   if (!castReady || !event || !window.cast?.framework) return;
-  const { SessionState } = window.cast.framework;
+  const { SessionState, CastState } = window.cast.framework;
   if (event.sessionState !== SessionState?.SESSION_STARTED && event.sessionState !== SessionState?.SESSION_RESUMED) {
     return;
   }
+  castState = CastState?.CONNECTED || 'CONNECTED';
+  castWatchActive = false;
+  updateCastWatch();
   joinCastSession(window.cast.framework.CastContext.getInstance().getCurrentSession());
 }
 
 const CAST_FALLBACK_TIP = 'You can still play: use this computer’s TV display as the shared screen and run the queue from your phone, or cast that tab manually using the steps below.';
+const CAST_NO_DEVICE_TIP = 'Chrome did not detect a TV. This dialog will keep looking — you can wait for one, or use the TV display on this computer as the shared screen and run the queue from your phone.';
 
 function openCastFallback(message) {
   if (els.castFallbackNote) {
     els.castFallbackNote.textContent = message;
     els.castFallbackNote.hidden = false;
   }
+  startCastWatch();
   openCastDialog();
 }
 
@@ -857,8 +913,17 @@ async function requestCastSession() {
 }
 
 function handleCastClick() {
-  if (castReady && !isIosDevice) void requestCastSession();
-  else openCastDialog();
+  if (castReady && !isIosDevice) {
+    castState = castCastState();
+    const { CastState } = window.cast.framework;
+    if (castState === (CastState?.NO_DEVICES_AVAILABLE || 'NO_DEVICES_AVAILABLE')) {
+      // Do not open Chrome's Cast UI when it has no devices: on macOS it can
+      // surface as the media-controls bubble. Keep the choice in our dialog.
+      openCastFallback(CAST_NO_DEVICE_TIP);
+      return;
+    }
+    void requestCastSession();
+  } else openCastDialog();
 }
 
 function openCastDialog() {
@@ -868,10 +933,12 @@ function openCastDialog() {
   } else {
     els.castDialog.setAttribute('open', '');
   }
+  updateCastWatch();
 }
 
 function closeCastDialog() {
   if (!els.castDialog) return;
+  stopCastWatch();
   if (els.castFallbackNote) els.castFallbackNote.hidden = true;
   if (typeof els.castDialog.close === 'function') {
     els.castDialog.close();
@@ -1017,10 +1084,18 @@ els.castDialogClose?.addEventListener('click', closeCastDialog);
 els.castDialog?.addEventListener('click', (event) => {
   if (event.target === els.castDialog) closeCastDialog();
 });
-els.castShareBtn?.addEventListener('click', () => void shareTvLink(els.castShareBtn));
+els.castShareBtn?.addEventListener('click', () => {
+  stopCastWatch();
+  void shareTvLink(els.castShareBtn);
+});
 els.castCopyBtn?.addEventListener('click', async () => {
+  stopCastWatch();
   const copied = await copyText(tvUrl);
   flashButton(els.castCopyBtn, copied ? 'Copied!' : 'Copy failed');
+});
+els.castChromecastBtn?.addEventListener('click', () => {
+  stopCastWatch();
+  void requestCastSession();
 });
 els.castOpenHereBtn?.addEventListener('click', () => {
   closeCastDialog();

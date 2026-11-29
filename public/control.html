@@ -266,6 +266,11 @@
         <li>Come back here — <strong>TV Ready</strong> means you are good to go.</li>
       </ol>
       <div class="cast-secondary">
+        <div id="cast-watch-row" class="cast-watch" role="status" hidden>
+          <span class="cast-spinner" aria-hidden="true"></span>
+          <span>Looking for a TV to cast to… you can use any option below instead.</span>
+        </div>
+        <button id="cast-chromecast-btn" class="btn btn-block" type="button" hidden>Cast with Chromecast ↗</button>
         <button id="cast-open-here-btn" class="btn btn-block" type="button">Open TV display in a new tab ↗</button>
         <p id="cast-desktop-tip" class="muted-copy">Open the TV display in a new tab, then use your browser's Cast menu (Chrome: ⋮ → Cast, save and share → Cast) to send that tab to your TV.</p>
         <p id="cast-no-tv-tip" class="muted-copy" hidden>No TV or casting device? You don't need one: open the TV display in a tab here as the shared screen, then open your private host link on your phone to control the queue. Guests can add songs from their phones too.</p>
