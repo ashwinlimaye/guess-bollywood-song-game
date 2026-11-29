@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve Guess Bollywood Song Game. Try the [live app](https://guess-bollywood-song-game.ashwin-e69.workers.dev) before you start.
+Thanks for helping improve Guess Bollywood Song Game. Try the [live app](https://guess-bollywood-song-game.widgetlabs.workers.dev) before you start.
 
 ## Feature requests and bug reports
 
