@@ -1557,6 +1557,12 @@ body.header-hidden .sticky-add {
   line-height: 1.5;
 }
 
+.cast-searching {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .cast-watch {
   display: flex;
   align-items: center;
