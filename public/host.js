@@ -17,6 +17,7 @@ const els = {
   castShareBtn: document.getElementById('cast-share-btn'),
   castCopyBtn: document.getElementById('cast-copy-btn'),
   castOpenHereBtn: document.getElementById('cast-open-here-btn'),
+  tvLinkBtn: document.getElementById('tv-link-btn'),
   emptyQueueHint: document.getElementById('empty-queue-hint'),
   hintAddSongsBtn: document.getElementById('hint-add-songs-btn'),
   queueCounter: document.getElementById('queue-counter'),
@@ -90,6 +91,10 @@ let fallbackTimer = null;
 let stateRequestInFlight = false;
 let terminal = false;
 let starterPlaylists = new Map();
+let castAppId = '';
+let castReady = false;
+
+const CAST_JOIN_NAMESPACE = 'urn:x-cast:com.guesssong.game';
 
 function tabPanelFor(tab) {
   return document.getElementById(tab.getAttribute('aria-controls'));
@@ -679,6 +684,86 @@ function openTvWindow() {
   }
 }
 
+async function initCast() {
+  try {
+    const response = await fetch('/api/config', { cache: 'no-store' });
+    if (!response.ok) return;
+    const config = await response.json().catch(() => ({}));
+    castAppId = typeof config.castAppId === 'string' ? config.castAppId : '';
+  } catch {
+    // The TV link/QR flow stays available when config cannot be loaded.
+    return;
+  }
+  if (!castAppId) return;
+
+  // This callback must exist before the Cast SDK script is injected.
+  window.__onGCastApiAvailable = (isAvailable) => {
+    if (!isAvailable || !window.cast?.framework?.CastContext) return;
+    try {
+      const context = window.cast.framework.CastContext.getInstance();
+      context.setOptions({
+        receiverApplicationId: castAppId,
+        autoJoinPolicy: window.chrome?.cast?.AutoJoinPolicy?.ORIGIN_SCOPED || 'ORIGIN_SCOPED',
+      });
+      context.addEventListener(
+        window.cast.framework.CastContextEventType.SESSION_STATE_CHANGED,
+        onCastSessionStateChanged
+      );
+      castReady = true;
+    } catch {
+      castReady = false;
+    }
+  };
+
+  const script = document.createElement('script');
+  script.src = 'https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1';
+  script.async = true;
+  script.onerror = () => {
+    castReady = false;
+  };
+  document.head.appendChild(script);
+}
+
+function joinCastSession(session) {
+  if (!session || !roomCode || !hostToken || !castReady) return;
+  try {
+    session.sendMessage(CAST_JOIN_NAMESPACE, { type: 'JOIN', code: roomCode, hostKey: hostToken });
+  } catch {
+    // The receiver may still be starting; a later session state change retries.
+  }
+}
+
+function onCastSessionStateChanged(event) {
+  if (!castReady || !event || !window.cast?.framework) return;
+  const { SessionState } = window.cast.framework;
+  if (event.sessionState !== SessionState?.SESSION_STARTED && event.sessionState !== SessionState?.SESSION_RESUMED) {
+    return;
+  }
+  joinCastSession(window.cast.framework.CastContext.getInstance().getCurrentSession());
+}
+
+async function requestCastSession() {
+  if (!castReady || !window.cast?.framework) return;
+  try {
+    const context = window.cast.framework.CastContext.getInstance();
+    const errorCode = await context.requestSession();
+    if (errorCode) {
+      if (errorCode === 'CANCEL') return;
+      showCommandError(`Could not start casting (${String(errorCode)}). You can use the TV link instead.`);
+      return;
+    }
+    clearCommandError();
+    joinCastSession(context.getCurrentSession());
+  } catch {
+    showCommandError('Could not start casting. You can use the TV link instead.');
+  }
+}
+
+function handleCastClick() {
+  if (castReady) void requestCastSession();
+  else openCastDialog();
+}
+
 function openCastDialog() {
   if (!els.castDialog || !hostToken) return;
   closeHeaderMenu();
@@ -839,7 +924,8 @@ if (!hostToken) {
   enterTerminal('auth', 'This is not a valid game link. Open the private host resume link for your game.');
 }
 
-els.castTvBtn?.addEventListener('click', openCastDialog);
+els.castTvBtn?.addEventListener('click', handleCastClick);
+els.tvLinkBtn?.addEventListener('click', openCastDialog);
 els.castDialogClose?.addEventListener('click', closeCastDialog);
 els.castDialog?.addEventListener('click', (event) => {
   if (event.target === els.castDialog) closeCastDialog();
@@ -1073,6 +1159,7 @@ els.addForm.addEventListener('submit', async (event) => {
 
 void loadPublicInfo();
 void loadStarterPlaylists();
+void initCast();
 
 if (hostToken && /^[A-Z2-9]{6}$/.test(roomCode)) {
   startFallback();

@@ -4,6 +4,11 @@
   "main": "src/index.js",
   "compatibility_date": "2026-11-29",
   "workers_dev": true,
+  "vars": {
+    // Public Cast receiver application ID. Empty disables the Cast SDK and
+    // keeps the TV link/QR fallback. Forkers set their own registered ID.
+    "CAST_APP_ID": "CF1DBFA4"
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",

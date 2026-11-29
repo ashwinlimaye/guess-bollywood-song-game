@@ -1,6 +1,7 @@
 const roomCode = (window.location.pathname.split('/')[2] || '').toUpperCase();
 const apiBase = `/api/games/${encodeURIComponent(roomCode)}`;
 const hostToken = new URLSearchParams(window.location.hash.slice(1)).get('hostKey') || '';
+const autoUnlock = new URLSearchParams(window.location.search).get('cast') === '1';
 const guestUrl = `${window.location.origin}/guest/${roomCode}`;
 
 const els = {
@@ -227,6 +228,7 @@ function initYouTubePlayer() {
     events: {
       onReady: () => {
         playerReady = true;
+        if (autoUnlock) unlockAudio();
         if (!latestState) {
           setCoverView('IDLE');
           return;
@@ -622,6 +624,7 @@ if (!hostToken) {
   void loadRoomInfo();
   startFallback();
   connectSocket();
+  if (autoUnlock) unlockAudio();
 }
 
 window.addEventListener('online', () => {

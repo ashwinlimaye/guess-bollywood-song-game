@@ -26,6 +26,7 @@ Built as a single Cloudflare Worker with static assets and SQLite-backed Durable
 - **Flexible imports.** Add a direct YouTube video or import the first 25 playable songs from a public YouTube playlist. The host can also search YouTube.
 - **Basic abuse limits.** Game creation is limited per hashed client IP, and each room limits searches and guest submissions.
 - **No database setup or build step.** Game state lives in Durable Object storage, and the Worker serves `public/` directly.
+- **Optional Google Cast.** Setting the public `CAST_APP_ID` Wrangler variable enables one-tap casting from Chrome on Android and desktop. Without it (and always on iOS), the header button opens the TV link/QR sheet. A self-hosting setup guide will be added once casting is validated on real hardware.
 
 ## Architecture
 
