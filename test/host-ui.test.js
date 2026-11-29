@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+const html = readFileSync(new URL('../public/control.html', import.meta.url), 'utf8');
+const script = readFileSync(new URL('../public/host.js', import.meta.url), 'utf8');
+
+test('host controller markup defines every element the script looks up by id', () => {
+  const htmlIds = new Set(Array.from(html.matchAll(/\bid="([^"]+)"/g), (match) => match[1]));
+  const scriptIds = Array.from(script.matchAll(/getElementById\('([^']+)'\)/g), (match) => match[1]);
+
+  assert.ok(scriptIds.length > 0, 'expected host.js to look up element ids');
+  for (const id of scriptIds) {
+    assert.ok(htmlIds.has(id), `control.html is missing #${id} referenced by host.js`);
+  }
+});
+
+test('mobile onboarding keeps a direct TV button, an empty-queue CTA, and a search-first playlist', () => {
+  for (const id of [
+    'cast-tv-btn',
+    'tv-cast-dialog',
+    'cast-qr',
+    'cast-tv-url',
+    'cast-share-btn',
+    'cast-copy-btn',
+    'cast-open-here-btn',
+    'empty-queue-hint',
+    'hint-add-songs-btn',
+    'yt-search-form',
+    'starter-playlist-select',
+    'add-song-form',
+  ]) {
+    assert.match(html, new RegExp(`id="${id}"`), `missing #${id}`);
+  }
+
+  // The TV action must not be buried behind the phone More menu again.
+  assert.doesNotMatch(html, /id="open-tv-btn"/);
+  assert.doesNotMatch(html, /id="open-tv-mobile-btn"/);
+
+  // Search is the hero, quick start is secondary, link import is collapsed.
+  assert.match(html, /<details class="advanced-add">/);
+  assert.ok(html.indexOf('id="yt-search-form"') < html.indexOf('id="starter-playlist-select"'));
+  assert.ok(html.indexOf('id="starter-playlist-select"') < html.indexOf('id="add-song-form"'));
+});

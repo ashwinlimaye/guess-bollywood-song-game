@@ -24,15 +24,16 @@
     </div>
 
     <div class="header-actions">
-      <button id="share-invite-btn" class="btn btn-primary header-invite" type="button">Invite</button>
+      <button id="share-invite-btn" class="btn header-invite" type="button">Invite</button>
+      <button id="cast-tv-btn" class="btn btn-primary cast-trigger" type="button" aria-haspopup="dialog" aria-controls="tv-cast-dialog" aria-label="Cast game to TV">
+        <span class="desktop-only">📺 Cast to TV</span>
+        <span class="mobile-only">📺 TV</span>
+      </button>
       <a class="btn btn-sm desktop-only" href="/">New Game</a>
-      <button id="open-tv-btn" class="btn btn-primary desktop-only" type="button">Open TV Display ↗</button>
       <details class="header-menu mobile-only">
         <summary class="btn header-menu-summary">More</summary>
         <div class="header-menu-panel">
-          <button id="open-tv-mobile-btn" class="btn btn-primary btn-block" type="button">Open TV Display ↗</button>
           <a class="btn btn-block" href="/">New Game</a>
-          <p class="fine-print">Open the TV tab on this device first, then use your browser's Cast menu to send that tab to the TV.</p>
         </div>
       </details>
     </div>
@@ -69,6 +70,15 @@
               <div id="current-title" class="song-title">No song selected</div>
               <div id="current-sub" class="song-sub">Add a starter playlist or YouTube link to start</div>
             </div>
+          </div>
+
+          <div id="empty-queue-hint" class="empty-stage-hint" hidden>
+            <div class="hint-symbol" aria-hidden="true">♪</div>
+            <div class="hint-copy">
+              <strong>No songs in the queue yet</strong>
+              <p>Search YouTube, pick a starter playlist, or paste a link to start playing.</p>
+            </div>
+            <button id="hint-add-songs-btn" class="btn btn-primary" type="button">Add songs →</button>
           </div>
 
           <div class="phase-banner">
@@ -116,50 +126,57 @@
           <div id="queue-list" class="queue-list"></div>
         </section>
 
-        <section class="panel add-card" aria-labelledby="add-heading">
-          <h2 id="add-heading" class="panel-title">Add songs</h2>
+        <section class="panel add-card hero-add-card" aria-labelledby="add-heading">
+          <h2 id="add-heading" class="panel-title">
+            <span>Add songs</span>
+            <span class="panel-meta">Search first — it's the fastest way</span>
+          </h2>
 
-          <div class="starter-box">
-            <label class="field-label" for="starter-playlist-select">Quick start with a packaged playlist</label>
-            <div class="input-row starter-row">
-              <select id="starter-playlist-select" class="input"><option>Loading playlists…</option></select>
-              <button id="btn-load-starter" class="btn btn-primary fixed-button" type="button">+ Add</button>
-            </div>
-            <div id="starter-description" class="fine-print"></div>
-            <div id="starter-status" class="fine-print" role="status" aria-live="polite"></div>
-          </div>
-
-          <form id="yt-search-form" class="add-form">
+          <form id="yt-search-form" class="add-form hero-search">
             <label class="field-label" for="yt-search-input">Search YouTube</label>
             <div class="input-row">
               <input id="yt-search-input" class="input" type="text" maxlength="120" placeholder="Song or artist…" required />
               <button id="yt-search-btn" class="btn btn-accent fixed-button" type="submit">Search YT</button>
             </div>
             <div id="search-results" class="search-results"></div>
+            <p class="fine-print">Need a start time or custom title? Use <strong>Advanced — add by link</strong> below.</p>
           </form>
 
-          <div class="or-divider">— or paste a YouTube video or playlist —</div>
-
-          <form id="add-song-form" class="add-form">
-            <label class="field-label" for="yt-url-input">
-              YouTube video or playlist link
-              <input id="yt-url-input" class="input" type="text" maxlength="2048" placeholder="https://youtube.com/watch?v=… or playlist link" required />
-            </label>
-            <div class="field-row">
-              <label class="field-label" for="start-sec-input">
-                Start at (seconds)
-                <input id="start-sec-input" class="input" type="number" min="0" max="86400" step="1" value="0" title="Start offset in seconds" placeholder="0" />
-              </label>
-              <label class="field-label" for="custom-title-input">
-                Custom title (optional)
-                <input id="custom-title-input" class="input" type="text" maxlength="200" placeholder="Optional title for a single video" />
-              </label>
+          <div class="starter-box quick-start-box">
+            <label class="field-label" for="starter-playlist-select">Quick start (optional)</label>
+            <div class="input-row starter-row">
+              <select id="starter-playlist-select" class="input"><option>Loading playlists…</option></select>
+              <button id="btn-load-starter" class="btn fixed-button" type="button">+ Add</button>
             </div>
-            <button type="submit" class="btn btn-primary btn-large btn-block">Add to Queue</button>
-            <div class="fine-print">A playlist adds its first 25 playable videos. The same start offset is applied to each imported song.</div>
-            <div id="add-error" class="error-box" style="display: none;"></div>
-            <div id="add-success" class="success-box" style="display: none;"></div>
-          </form>
+            <div id="starter-description" class="fine-print"></div>
+            <div id="starter-status" class="fine-print" role="status" aria-live="polite"></div>
+          </div>
+
+          <details class="advanced-add">
+            <summary>Advanced — add by link</summary>
+            <div class="advanced-inner">
+              <form id="add-song-form" class="add-form">
+                <label class="field-label" for="yt-url-input">
+                  YouTube video or playlist link
+                  <input id="yt-url-input" class="input" type="text" maxlength="2048" placeholder="https://youtube.com/watch?v=… or playlist link" required />
+                </label>
+                <div class="field-row">
+                  <label class="field-label" for="start-sec-input">
+                    Start at (seconds)
+                    <input id="start-sec-input" class="input" type="number" min="0" max="86400" step="1" value="0" title="Start offset in seconds" placeholder="0" />
+                  </label>
+                  <label class="field-label" for="custom-title-input">
+                    Custom title (optional)
+                    <input id="custom-title-input" class="input" type="text" maxlength="200" placeholder="Optional title for a single video" />
+                  </label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-large btn-block">Add to Queue</button>
+                <div class="fine-print">A playlist adds its first 25 playable videos. The same start offset is applied to each imported song.</div>
+                <div id="add-error" class="error-box" style="display: none;"></div>
+                <div id="add-success" class="success-box" style="display: none;"></div>
+              </form>
+            </div>
+          </details>
         </section>
       </section>
 
@@ -209,11 +226,12 @@
             <h2 id="help-heading" class="card-title">TV and room help</h2>
             <p class="muted-copy"><strong>Get the TV screen on your television:</strong></p>
             <ol class="setup-steps">
-              <li>Choose <strong>Open TV Display ↗</strong> in the header (or the More menu on phones).</li>
-              <li>Tap inside the TV tab once to unlock audio.</li>
-              <li>Use Chrome's <strong>⋮ → Cast, save, and share → Cast…</strong>, choose <strong>Cast tab</strong>, then your Chromecast.</li>
-              <li>Return here to run the game.</li>
+              <li>Tap <strong>📺 Cast to TV</strong> in the header.</li>
+              <li>Scan the QR code or share the TV link, and open it on your TV (or a laptop/device connected to it).</li>
+              <li>Tap <strong>Enable Audio &amp; Ready TV</strong> on the TV screen.</li>
+              <li>Return here to run the game — the status shows <strong>TV Ready</strong> when connected.</li>
             </ol>
+            <p class="fine-print">Mobile browsers cannot start a Chromecast session from a web page. Use <strong>Open TV display on this device</strong> in the TV dialog and your browser's Cast menu if you are on a laptop.</p>
             <p class="muted-copy">This room is deleted after one hour without a host command, TV update, or guest submission.</p>
             <a class="btn btn-block" href="/">Start a New Game</a>
           </section>
@@ -227,6 +245,36 @@
     <button id="mini-reveal-btn" class="btn btn-accent" type="button">★ Reveal</button>
     <button id="mini-next-btn" class="btn" type="button">⏭ Next</button>
   </nav>
+
+  <dialog id="tv-cast-dialog" class="cast-dialog" aria-labelledby="cast-dialog-title">
+    <div class="cast-dialog-inner">
+      <div class="cast-dialog-head">
+        <h2 id="cast-dialog-title">Get the game on your TV</h2>
+        <button id="cast-dialog-close" class="btn btn-icon" type="button" aria-label="Close TV setup">✕</button>
+      </div>
+      <p class="muted-copy">Open this TV link on the screen everyone will watch, then tap <strong>Enable Audio &amp; Ready TV</strong> there. The status above shows <strong>TV Ready</strong> when you are set.</p>
+      <div class="cast-qr-row">
+        <img id="cast-qr" class="cast-qr" alt="QR code for the private TV display link" />
+        <div class="cast-link-box">
+          <div id="cast-tv-url" class="cast-url">Loading TV link…</div>
+          <div class="button-row">
+            <button id="cast-share-btn" class="btn btn-primary" type="button">Share TV link</button>
+            <button id="cast-copy-btn" class="btn" type="button">Copy link</button>
+          </div>
+        </div>
+      </div>
+      <ol class="setup-steps">
+        <li>Scan the QR with a device at your TV, or share/copy the link and open it there.</li>
+        <li>Tap <strong>Enable Audio &amp; Ready TV</strong> on the TV screen.</li>
+        <li>Come back here — <strong>TV Ready</strong> means you are good to go.</li>
+      </ol>
+      <div class="cast-secondary">
+        <button id="cast-open-here-btn" class="btn btn-block" type="button">Open TV display on this device ↗</button>
+        <p class="fine-print">Laptop hooked up to the TV? Open it here, then use your browser's Cast menu to send this tab to the TV.</p>
+        <p class="fine-print warning-copy">The TV link contains your private host key. Don't post it publicly — anyone with it can control the game.</p>
+      </div>
+    </div>
+  </dialog>
 
   <script type="module" src="/host.js"></script>
 </body>

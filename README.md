@@ -9,8 +9,8 @@ Built as a single Cloudflare Worker with static assets and SQLite-backed Durable
 ## How to play
 
 1. Open the live app and create a room.
-2. Open the **TV Display** on the screen everyone will watch and click once to unlock browser audio. If you are using a TV, open it on a connected device or use your browser's tab-casting feature.
-3. Add one of the three starter playlists, search YouTube, or paste a video or playlist link.
+2. Tap **📺 Cast to TV** in the host header, then scan the QR code or share the TV link and open it on the screen everyone will watch. Tap **Enable Audio & Ready TV** there — the host status then shows **TV Ready**. Mobile browsers cannot start a Chromecast session from a web page, so the TV link/QR is the simplest path; on a laptop connected to a TV you can use **Open TV display on this device** and your browser's Cast menu instead.
+3. On the **Playlist** tab, search YouTube first, or use a quick-start playlist. Start times and pasted links live under **Advanced — add by link**. An empty queue now shows a shortcut back to this tab.
 4. Share the guest link or QR code. Guests can search and submit songs, but they cannot control playback or reveal answers.
 5. Use **Play Snippet**, **Reveal**, and **Next** from the host controller. Snippets can be set from 3 to 30 seconds.
 
