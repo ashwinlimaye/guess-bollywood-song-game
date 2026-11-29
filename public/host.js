@@ -17,8 +17,10 @@ const els = {
   castShareBtn: document.getElementById('cast-share-btn'),
   castCopyBtn: document.getElementById('cast-copy-btn'),
   castOpenHereBtn: document.getElementById('cast-open-here-btn'),
+  castFallbackNote: document.getElementById('cast-fallback-note'),
   castIosTip: document.getElementById('cast-ios-tip'),
   castDesktopTip: document.getElementById('cast-desktop-tip'),
+  castNoTvTip: document.getElementById('cast-no-tv-tip'),
   tvLinkBtn: document.getElementById('tv-link-btn'),
   emptyQueueHint: document.getElementById('empty-queue-hint'),
   hintAddSongsBtn: document.getElementById('hint-add-songs-btn'),
@@ -103,12 +105,26 @@ const CAST_JOIN_NAMESPACE = 'urn:x-cast:com.guesssong.game';
 const isIosDevice = /iPad|iPhone|iPod/.test(navigator.userAgent)
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
+// Safari has no Google Cast Web Sender. Keep Chrome's direct Cast path, but
+// teach Safari users the AirPlay route when direct casting is unavailable.
+const isSafariDesktop = !isIosDevice
+  && /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+
 function applyIosGuidance() {
   if (!isIosDevice) return;
   els.castTvBtn?.setAttribute('aria-label', 'Get the game on a TV');
   els.castTvBtn?.setAttribute('title', 'Get the game on a TV');
   if (els.castIosTip) els.castIosTip.hidden = false;
   if (els.castDesktopTip) els.castDesktopTip.hidden = true;
+}
+
+function applyDesktopGuidance() {
+  if (isIosDevice) return;
+  if (els.castNoTvTip) els.castNoTvTip.hidden = false;
+  if (!els.castDesktopTip) return;
+  els.castDesktopTip.textContent = isSafariDesktop
+    ? "Open the TV display in a new tab, then use Safari's AirPlay button (or Control Center → Screen Mirroring) to send it to an Apple TV."
+    : "Open the TV display in a new tab, then use your browser's Cast menu (Chrome: ⋮ → Cast, save and share → Cast) to send that tab to your TV.";
 }
 
 function tabPanelFor(tab) {
@@ -738,6 +754,7 @@ function openTvWindow() {
 
 async function initCast() {
   applyIosGuidance();
+  applyDesktopGuidance();
   if (isIosDevice) return;
 
   try {
@@ -797,20 +814,45 @@ function onCastSessionStateChanged(event) {
   joinCastSession(window.cast.framework.CastContext.getInstance().getCurrentSession());
 }
 
+const CAST_FALLBACK_TIP = 'You can still play: use this computer’s TV display as the shared screen and run the queue from your phone, or cast that tab manually using the steps below.';
+
+function openCastFallback(message) {
+  if (els.castFallbackNote) {
+    els.castFallbackNote.textContent = message;
+    els.castFallbackNote.hidden = false;
+  }
+  openCastDialog();
+}
+
 async function requestCastSession() {
-  if (!castReady || !window.cast?.framework) return;
+  if (!castReady || !window.cast?.framework) {
+    openCastFallback(CAST_FALLBACK_TIP);
+    return;
+  }
   try {
     const context = window.cast.framework.CastContext.getInstance();
     const errorCode = await context.requestSession();
     if (errorCode) {
-      if (errorCode === 'CANCEL') return;
-      showCommandError(`Could not start casting (${String(errorCode)}). You can use the TV link instead.`);
+      if (errorCode === 'CANCEL') {
+        openCastFallback(`No TV was selected. ${CAST_FALLBACK_TIP}`);
+        return;
+      }
+      const message = `Could not start casting (${String(errorCode)}). ${CAST_FALLBACK_TIP}`;
+      showCommandError(message);
+      openCastFallback(message);
+      return;
+    }
+    const session = context.getCurrentSession();
+    if (!session) {
+      openCastFallback(`No cast session started. ${CAST_FALLBACK_TIP}`);
       return;
     }
     clearCommandError();
-    joinCastSession(context.getCurrentSession());
+    joinCastSession(session);
   } catch {
-    showCommandError('Could not start casting. You can use the TV link instead.');
+    const message = `Could not start casting. ${CAST_FALLBACK_TIP}`;
+    showCommandError(message);
+    openCastFallback(message);
   }
 }
 
@@ -830,6 +872,7 @@ function openCastDialog() {
 
 function closeCastDialog() {
   if (!els.castDialog) return;
+  if (els.castFallbackNote) els.castFallbackNote.hidden = true;
   if (typeof els.castDialog.close === 'function') {
     els.castDialog.close();
   } else {

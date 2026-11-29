@@ -218,7 +218,7 @@
 
           <section class="panel setup-card" aria-labelledby="tv-link-heading">
             <h2 id="tv-link-heading" class="card-title">TV connection</h2>
-            <p class="muted-copy">The Cast icon in the header puts the game on a Chromecast from Chrome or Android. On iPhone and iPad, or for any other TV, open the TV link there instead.</p>
+            <p class="muted-copy">Chrome or Android: the header Cast icon sends the game straight to a Chromecast. On Safari, Firefox, or any other setup, open the TV display in a tab and cast/AirPlay that tab. No TV? Use the TV tab on this computer as the shared screen and control the queue from your phone — your private host link works there.</p>
             <button id="tv-link-btn" class="btn btn-block" type="button">Open TV link / QR</button>
           </section>
         </div>
@@ -235,7 +235,7 @@
       <ol class="setup-steps">
         <li><strong>Invite</strong> friends with the header icon — they can add songs from their phones.</li>
         <li><strong>Add songs</strong> on the Playlist tab: search YouTube, use a quick-start playlist, or paste a link under Advanced.</li>
-        <li><strong>Get it on the TV</strong> with the header Cast icon, or use Setup → Open TV link / QR.</li>
+        <li><strong>Get it on the TV</strong> with the header Cast icon (Chrome), or open the TV tab and cast/AirPlay it (Safari and others). No TV? Use the TV tab here as the screen and run the queue from your phone.</li>
         <li><strong>Play a snippet</strong>, let everyone guess the Bollywood song, then reveal the answer. Tap a queue item's play icon to make it next.</li>
       </ol>
       <p class="fine-print">Rooms expire after one hour of inactivity. The private host link grants full control — keep it to yourself.</p>
@@ -249,6 +249,7 @@
         <button id="cast-dialog-close" class="btn btn-icon" type="button" aria-label="Close TV setup">✕</button>
       </div>
       <p class="muted-copy">Open this TV link on the screen everyone will watch, then tap <strong>Enable Audio &amp; Ready TV</strong> there. The status above shows <strong>TV Ready</strong> when you are set.</p>
+      <p id="cast-fallback-note" class="cast-fallback-note" role="status" hidden></p>
       <div class="cast-qr-row">
         <img id="cast-qr" class="cast-qr" alt="QR code for the private TV display link" />
         <div class="cast-link-box">
@@ -265,8 +266,9 @@
         <li>Come back here — <strong>TV Ready</strong> means you are good to go.</li>
       </ol>
       <div class="cast-secondary">
-        <button id="cast-open-here-btn" class="btn btn-block" type="button">Open TV display on this device ↗</button>
-        <p id="cast-desktop-tip" class="fine-print">Laptop hooked up to the TV? Open it here, then use your browser's Cast menu to send this tab to the TV.</p>
+        <button id="cast-open-here-btn" class="btn btn-block" type="button">Open TV display in a new tab ↗</button>
+        <p id="cast-desktop-tip" class="muted-copy">Open the TV display in a new tab, then use your browser's Cast menu (Chrome: ⋮ → Cast, save and share → Cast) to send that tab to your TV.</p>
+        <p id="cast-no-tv-tip" class="muted-copy" hidden>No TV or casting device? You don't need one: open the TV display in a tab here as the shared screen, then open your private host link on your phone to control the queue. Guests can add songs from their phones too.</p>
         <p id="cast-ios-tip" class="fine-print" hidden>On iPhone or iPad, open this link in a TV browser, or use Control Center → Screen Mirroring to send the TV display to an Apple TV or AirPlay TV. Google Cast from a web page is not available on iOS.</p>
         <p class="fine-print warning-copy">The TV link contains your private host key. Don't post it publicly — anyone with it can control the game.</p>
       </div>

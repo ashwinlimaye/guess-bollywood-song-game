@@ -128,6 +128,23 @@ test('iOS browsers get TV-link guidance instead of an unavailable web Cast sessi
   assert.match(html, /id="cast-desktop-tip"/);
 });
 
+test('desktop keeps direct Chrome casting and gets manual and no-TV guidance when it is needed', () => {
+  assert.match(script, /if \(castReady && !isIosDevice\) void requestCastSession\(\);/);
+  assert.match(script, /const isSafariDesktop = !isIosDevice/);
+  assert.match(script, /function applyDesktopGuidance\(\)/);
+  assert.match(script, /AirPlay/);
+  assert.match(script, /function openCastFallback\(message\)/);
+  assert.match(script, /if \(errorCode === 'CANCEL'\)/);
+  assert.match(script, /No cast session started/);
+  assert.doesNotMatch(script, /You can use the TV link instead/);
+  assert.match(script, /run the queue from your phone/);
+  assert.match(html, /id="cast-fallback-note"[^>]*hidden/);
+  assert.match(html, /id="cast-no-tv-tip"[^>]*hidden/);
+  assert.match(html, /Open TV display in a new tab/);
+  assert.match(html, /private host link on your phone to control the queue/);
+  assert.match(html, /cast\/AirPlay that tab/);
+});
+
 test('Cast receiver loads the CAF framework and hands the TV session to the existing TV page', () => {
   const receiverHtml = readFileSync(new URL('../public/receiver.html', import.meta.url), 'utf8');
   const receiverJs = readFileSync(new URL('../public/receiver.js', import.meta.url), 'utf8');

@@ -1545,6 +1545,18 @@ body.header-hidden .sticky-add {
   padding: 10px 12px;
 }
 
+.cast-fallback-note {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
 .cast-secondary {
   display: flex;
   flex-direction: column;
