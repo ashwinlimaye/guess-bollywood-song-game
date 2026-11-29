@@ -1139,8 +1139,15 @@ window.addEventListener('online', () => {
   if (!terminal && hostToken && !socket) connectSocket();
 });
 
-const updateHeaderScrollState = () => {
-  els.hostHeader?.classList.toggle('is-scrolled', window.scrollY > 24);
+let lastScrollY = window.scrollY;
+
+const updateChromeOnScroll = () => {
+  const y = window.scrollY;
+  els.hostHeader?.classList.toggle('is-scrolled', y > 24);
+  // Hide the chrome while scrolling down to reclaim space; reveal on scroll up.
+  const hideChrome = y > 120 && y > lastScrollY;
+  document.body.classList.toggle('chrome-hidden', hideChrome);
+  lastScrollY = y;
 };
-window.addEventListener('scroll', updateHeaderScrollState, { passive: true });
-updateHeaderScrollState();
+window.addEventListener('scroll', updateChromeOnScroll, { passive: true });
+updateChromeOnScroll();

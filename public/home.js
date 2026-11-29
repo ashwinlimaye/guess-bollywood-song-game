@@ -53,6 +53,14 @@ void findLiveGame().then((game) => {
   continuePanel.hidden = false;
 });
 
+let lastScrollY = window.scrollY;
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  document.body.classList.toggle('chrome-hidden', y > 120 && y > lastScrollY);
+  document.querySelector('.host-header')?.classList.toggle('is-scrolled', y > 24);
+  lastScrollY = y;
+}, { passive: true });
+
 createForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   hideError(createError);

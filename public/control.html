@@ -74,7 +74,7 @@
               <strong>No songs in the queue yet</strong>
               <p>Search YouTube, pick a starter playlist, or paste a link to start playing.</p>
             </div>
-            <button id="hint-add-songs-btn" class="btn btn-primary" type="button">Add songs →</button>
+            <button id="hint-add-songs-btn" class="btn btn-primary" type="button" aria-label="Add songs">Add →</button>
           </div>
 
           <div id="up-next-card" class="up-next-card" hidden>
@@ -96,11 +96,11 @@
           <h2 id="controls-heading" class="panel-title">Game controls</h2>
 
           <div class="controls-grid">
-            <button id="btn-play" class="btn btn-primary" type="button">▶ Play Snippet</button>
-            <button id="btn-play-again" class="btn" type="button">↺ Play Again</button>
-            <button id="btn-reveal" class="btn btn-accent" type="button">★ Reveal Song</button>
-            <button id="btn-stop" class="btn btn-danger" type="button">⏹ Stop</button>
-            <button id="btn-next" class="btn" type="button">⏭ Next Song</button>
+            <button id="btn-play" class="btn btn-primary" type="button" aria-label="Play snippet">▶ Play</button>
+            <button id="btn-play-again" class="btn" type="button" aria-label="Play again">↺ Again</button>
+            <button id="btn-reveal" class="btn btn-accent" type="button" aria-label="Reveal song">★ Reveal</button>
+            <button id="btn-stop" class="btn btn-danger" type="button" aria-label="Stop">⏹ Stop</button>
+            <button id="btn-next" class="btn" type="button" aria-label="Next song">⏭ Next</button>
           </div>
 
           <div class="duration-box">
@@ -127,24 +127,27 @@
           </h2>
 
           <form id="yt-search-form" class="add-form hero-search">
-            <label class="field-label" for="yt-search-input">Search YouTube</label>
+            <label class="sr-only" for="yt-search-input">Search YouTube</label>
             <div class="input-row">
               <input id="yt-search-input" class="input" type="text" maxlength="120" placeholder="Song or artist…" required />
-              <button id="yt-search-btn" class="btn btn-accent fixed-button" type="submit">Search YT</button>
+              <button id="yt-search-btn" class="btn btn-accent fixed-button" type="submit">Search</button>
             </div>
             <div id="search-results" class="search-results"></div>
-            <p class="fine-print">Need a start time or custom title? Use <strong>Advanced — add by link</strong> below.</p>
+            <p class="fine-print">Need a start time or custom title? <strong>Advanced ↓</strong></p>
           </form>
 
-          <div class="starter-box quick-start-box">
-            <label class="field-label" for="starter-playlist-select">Quick start (optional)</label>
-            <div class="input-row starter-row">
-              <select id="starter-playlist-select" class="input"><option>Loading playlists…</option></select>
-              <button id="btn-load-starter" class="btn fixed-button" type="button">+ Add</button>
+          <details class="quick-start-details">
+            <summary>Quick start (playlist)</summary>
+            <div class="starter-box quick-start-box">
+              <label class="sr-only" for="starter-playlist-select">Quick start playlist</label>
+              <div class="input-row starter-row">
+                <select id="starter-playlist-select" class="input"><option>Loading playlists…</option></select>
+                <button id="btn-load-starter" class="btn fixed-button" type="button">+ Add</button>
+              </div>
+              <div id="starter-description" class="fine-print"></div>
+              <div id="starter-status" class="fine-print" role="status" aria-live="polite"></div>
             </div>
-            <div id="starter-description" class="fine-print"></div>
-            <div id="starter-status" class="fine-print" role="status" aria-live="polite"></div>
-          </div>
+          </details>
 
           <details class="advanced-add">
             <summary>Advanced — add by link</summary>
@@ -176,7 +179,7 @@
         <section class="panel queue-card dense-queue" aria-labelledby="queue-heading">
           <h2 id="queue-heading" class="panel-title">
             <span>Song Queue</span>
-            <button id="btn-clear-queue" class="btn btn-sm btn-danger" type="button">Clear</button>
+            <button id="btn-clear-queue" class="btn btn-sm btn-danger" type="button" aria-label="Clear queue">✕</button>
           </h2>
           <div id="queue-list" class="queue-list"></div>
         </section>
@@ -202,9 +205,9 @@
             <label class="field-label" for="host-resume-input">Private host resume link</label>
             <div class="secret-row">
               <input id="host-resume-input" class="input" type="password" readonly autocomplete="off" spellcheck="false" />
-              <button id="reveal-host-link-btn" class="btn" type="button" aria-pressed="false">Reveal</button>
+              <button id="reveal-host-link-btn" class="btn" type="button" aria-pressed="false" aria-label="Reveal private host link">Reveal</button>
             </div>
-            <button id="copy-host-link-btn" class="btn btn-block" type="button">Copy Private Host Link</button>
+            <button id="copy-host-link-btn" class="btn btn-block" type="button" aria-label="Copy private host link">Copy link</button>
           </section>
 
           <section class="panel setup-card" aria-labelledby="tv-link-heading">
@@ -245,8 +248,8 @@
         <div class="cast-link-box">
           <div id="cast-tv-url" class="cast-url">Loading TV link…</div>
           <div class="button-row">
-            <button id="cast-share-btn" class="btn btn-primary" type="button">Share TV link</button>
-            <button id="cast-copy-btn" class="btn" type="button">Copy link</button>
+            <button id="cast-share-btn" class="btn btn-primary" type="button" aria-label="Share TV link">Share</button>
+            <button id="cast-copy-btn" class="btn" type="button" aria-label="Copy TV link">Copy</button>
           </div>
         </div>
       </div>
