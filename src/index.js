@@ -13,7 +13,7 @@ async function createGame(request, env) {
   const body = await readJson(request, 4096);
   const name = typeof body.name === 'string' && body.name.trim()
     ? body.name.trim().slice(0, 60)
-    : 'Bollywood Song Game';
+    : 'Guess Song Game';
 
   const clientIp = (request.headers.get('CF-Connecting-IP') || '').trim().slice(0, 64) || 'local-development';
   const clientKey = await sha256(clientIp);

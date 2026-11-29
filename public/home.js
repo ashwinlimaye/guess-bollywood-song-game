@@ -49,7 +49,7 @@ void findLiveGame().then((game) => {
     return;
   }
   continueLink.href = hostResumeUrl(game);
-  continueMeta.textContent = `${game.name || 'Bollywood Song Game'} · Room ${game.code}`;
+  continueMeta.textContent = `${game.name || 'Guess Song Game'} · Room ${game.code}`;
   continuePanel.hidden = false;
 });
 
@@ -91,7 +91,7 @@ createForm.addEventListener('submit', async (event) => {
     if (!response.ok) throw new Error(data.error || 'Could not create the game.');
     if (!data.code || !data.hostToken) throw new Error('The game was created without host credentials. Please try again.');
 
-    rememberHostGame({ code: data.code, name: data.name || 'Bollywood Song Game', hostToken: data.hostToken });
+    rememberHostGame({ code: data.code, name: data.name || 'Guess Song Game', hostToken: data.hostToken });
     window.location.assign(hostResumeUrl({ code: data.code, hostToken: data.hostToken }));
   } catch (error) {
     showError(createError, error.message || 'Could not create the game.');

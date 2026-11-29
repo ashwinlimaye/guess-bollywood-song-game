@@ -19,7 +19,7 @@ export function rememberHostGame(game) {
     const games = loadHostGames().filter((item) => item.code !== game.code);
     games.unshift({
       code: game.code,
-      name: game.name || 'Bollywood Song Game',
+      name: game.name || 'Guess Song Game',
       hostToken: game.hostToken,
       lastUsed: Date.now(),
     });
