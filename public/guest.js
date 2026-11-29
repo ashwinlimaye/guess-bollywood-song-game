@@ -106,38 +106,47 @@ els.searchForm.addEventListener('submit', async (event) => {
       return;
     }
     data.results.forEach((item) => {
-      const row = document.createElement('div');
-      row.className = 'queue-item search-item';
-      const thumb = document.createElement('img');
-      thumb.className = 'queue-thumb';
-      thumb.src = item.thumbnail;
-      thumb.alt = '';
-      const info = document.createElement('div');
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'queue-item search-item search-result';
+      row.setAttribute('aria-label', `Add ${item.title} to the party queue`);
+
+      if (typeof item.thumbnail === 'string' && /^https?:\/\//i.test(item.thumbnail)) {
+        const thumb = document.createElement('img');
+        thumb.className = 'queue-thumb';
+        thumb.src = item.thumbnail;
+        thumb.alt = '';
+        row.appendChild(thumb);
+      }
+
+      const info = document.createElement('span');
       info.className = 'queue-info';
-      const title = document.createElement('div');
+      const title = document.createElement('span');
       title.className = 'queue-title';
       title.textContent = item.title;
-      const sub = document.createElement('div');
+      const sub = document.createElement('span');
       sub.className = 'queue-sub';
       sub.textContent = [item.author, item.duration].filter(Boolean).join(' • ');
       info.append(title, sub);
-      const addButton = document.createElement('button');
-      addButton.type = 'button';
-      addButton.className = 'btn btn-sm btn-primary';
-      addButton.textContent = '+ Add';
-      addButton.addEventListener('click', async () => {
-        addButton.disabled = true;
-        addButton.textContent = 'Adding…';
+
+      const cta = document.createElement('span');
+      cta.className = 'search-result-cta';
+      cta.textContent = 'Add +';
+
+      row.append(info, cta);
+      row.addEventListener('click', async () => {
+        if (row.disabled) return;
+        row.disabled = true;
+        cta.textContent = 'Adding…';
         try {
           await submitGuestMedia(item.url, els.startInput.value);
-          addButton.textContent = 'Added ✓';
+          cta.textContent = 'Added ✓';
         } catch (error) {
-          addButton.disabled = false;
-          addButton.textContent = '+ Add';
+          row.disabled = false;
+          cta.textContent = 'Add +';
           showError(error.message);
         }
       });
-      row.append(thumb, info, addButton);
       els.searchResults.appendChild(row);
     });
   } catch (error) {

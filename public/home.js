@@ -9,6 +9,9 @@ const resumeInput = document.getElementById('resume-url-input');
 const resumeError = document.getElementById('resume-error');
 const recentPanel = document.getElementById('recent-games-panel');
 const recentGamesList = document.getElementById('recent-games');
+const continuePanel = document.getElementById('continue-game-panel');
+const continueLink = document.getElementById('continue-game-link');
+const continueMeta = document.getElementById('continue-game-meta');
 
 function showError(element, message) {
   element.textContent = message;
@@ -24,6 +27,15 @@ function renderRecentGames() {
   const games = loadHostGames();
   recentPanel.style.display = games.length ? 'flex' : 'none';
   recentGamesList.replaceChildren();
+
+  const newest = games[0];
+  if (newest) {
+    continueLink.href = hostResumeUrl(newest);
+    continueMeta.textContent = `${newest.name || 'Bollywood Song Game'} · Room ${newest.code}`;
+    continuePanel.style.display = 'flex';
+  } else {
+    continuePanel.style.display = 'none';
+  }
 
   for (const game of games) {
     const row = document.createElement('div');
@@ -43,6 +55,7 @@ function renderRecentGames() {
     forget.type = 'button';
     forget.className = 'btn btn-sm btn-danger';
     forget.textContent = 'Forget';
+    forget.setAttribute('aria-label', `Forget ${game.name || 'game'} room ${game.code}`);
     forget.addEventListener('click', () => {
       forgetHostGame(game.code);
       renderRecentGames();

@@ -7,11 +7,11 @@
   <title>Guess Bollywood Song Game</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
-<body class="host-body">
+<body class="host-body home-body">
   <header class="host-header">
     <div class="brand">
-      <div class="brand-icon">♪</div>
-      <div>
+      <div class="brand-icon" aria-hidden="true">♪</div>
+      <div class="brand-text">
         <h1>Guess Bollywood Song Game</h1>
         <p>No accounts. No local server. Just add songs and play.</p>
       </div>
@@ -19,6 +19,15 @@
   </header>
 
   <main class="home-grid">
+    <section id="continue-game-panel" class="panel continue-panel" style="display: none;" aria-labelledby="continue-game-title">
+      <div class="continue-copy">
+        <div class="eyebrow">Welcome back</div>
+        <h2 id="continue-game-title" class="panel-title">Continue last game</h2>
+        <p id="continue-game-meta" class="fine-print"></p>
+      </div>
+      <a id="continue-game-link" class="btn btn-primary btn-large" href="/">Continue Game →</a>
+    </section>
+
     <section class="panel hero-panel">
       <div class="eyebrow">A party game for your living room</div>
       <h2>How well do your friends know Bollywood?</h2>
@@ -33,31 +42,34 @@
       </ol>
     </section>
 
-    <section class="panel">
+    <section class="panel create-panel">
       <h2 class="panel-title">Start a new game</h2>
       <form id="create-game-form" class="add-form">
-        <label class="field-label">
+        <label class="field-label" for="game-name-input">
           Game name (optional)
           <input id="game-name-input" class="input" type="text" maxlength="60" placeholder="e.g. Friday Bollywood Night" />
         </label>
-        <button id="create-game-btn" class="btn btn-primary btn-large" type="submit">Create Game →</button>
+        <button id="create-game-btn" class="btn btn-primary btn-large btn-block" type="submit">Create Game →</button>
         <div id="create-error" class="error-box" style="display: none;"></div>
       </form>
       <p class="fine-print">Rooms are deleted after one hour of inactivity. Anyone with the guest link can submit songs.</p>
     </section>
 
-    <section class="panel">
+    <section class="panel resume-panel">
       <h2 class="panel-title">Resume as host</h2>
       <p class="muted-copy">Paste the private host resume link you saved when creating a game.</p>
       <form id="resume-game-form" class="add-form">
-        <input id="resume-url-input" class="input" type="url" placeholder="https://…/control/ABC123#hostKey=…" required />
-        <button class="btn" type="submit">Resume Game</button>
+        <label class="field-label" for="resume-url-input">
+          Private host resume link
+          <input id="resume-url-input" class="input" type="url" placeholder="https://…/control/ABC123#hostKey=…" required />
+        </label>
+        <button class="btn btn-block" type="submit">Resume Game</button>
         <div id="resume-error" class="error-box" style="display: none;"></div>
       </form>
       <p class="fine-print">The resume link grants full host access. Share the guest link with friends, never this private link.</p>
     </section>
 
-    <section id="recent-games-panel" class="panel" style="display: none;">
+    <section id="recent-games-panel" class="panel recent-panel" style="display: none;">
       <h2 class="panel-title">Recent games on this device</h2>
       <div id="recent-games" class="recent-games"></div>
     </section>

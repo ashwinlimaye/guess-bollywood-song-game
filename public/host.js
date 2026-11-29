@@ -51,6 +51,21 @@ const els = {
   guestRoomCode: document.getElementById('guest-room-code'),
   copyGuestUrlBtn: document.getElementById('copy-guest-url-btn'),
   copyHostLinkBtn: document.getElementById('copy-host-link-btn'),
+  shareInviteBtn: document.getElementById('share-invite-btn'),
+  shareGuestBtn: document.getElementById('share-guest-btn'),
+  hostResumeInput: document.getElementById('host-resume-input'),
+  revealHostLinkBtn: document.getElementById('reveal-host-link-btn'),
+  openTvMobileBtn: document.getElementById('open-tv-mobile-btn'),
+  miniPlayBtn: document.getElementById('mini-play-btn'),
+  miniRevealBtn: document.getElementById('mini-reveal-btn'),
+  miniNextBtn: document.getElementById('mini-next-btn'),
+  headerMenu: document.querySelector('.header-menu'),
+  hostHeader: document.querySelector('.host-header'),
+  hostTabs: document.getElementById('host-tabs'),
+  tabButtons: Array.from(document.querySelectorAll('[role="tab"][data-tab]')),
+  tabPlaylist: document.getElementById('tab-playlist'),
+  tabQueueCount: document.getElementById('tab-queue-count'),
+  inviteHeading: document.getElementById('invite-heading'),
 };
 
 const guestUrl = `${window.location.origin}/guest/${roomCode}`;
@@ -66,6 +81,34 @@ let fallbackTimer = null;
 let stateRequestInFlight = false;
 let terminal = false;
 let starterPlaylists = new Map();
+
+function tabPanelFor(tab) {
+  return document.getElementById(tab.getAttribute('aria-controls'));
+}
+
+function selectHostTab(name, options = {}) {
+  const tab = els.tabButtons.find((button) => button.dataset.tab === name) || els.tabButtons[0];
+  if (!tab) return;
+
+  for (const button of els.tabButtons) {
+    const selected = button === tab;
+    const selectedValue = String(selected);
+    if (button.getAttribute('aria-selected') !== selectedValue) {
+      button.setAttribute('aria-selected', selectedValue);
+    }
+    const nextTabIndex = selected ? 0 : -1;
+    if (button.tabIndex !== nextTabIndex) button.tabIndex = nextTabIndex;
+
+    const panel = tabPanelFor(button);
+    if (panel && panel.hidden === selected) panel.hidden = !selected;
+  }
+
+  if (document.body.dataset.activeTab !== tab.dataset.tab) {
+    document.body.dataset.activeTab = tab.dataset.tab;
+  }
+  if (options.focusTab) tab.focus();
+  if (options.focusPanel) tabPanelFor(tab)?.focus();
+}
 
 function showError(element, message) {
   element.textContent = message;
@@ -109,9 +152,17 @@ function clearStarterStatus() {
 }
 
 function setTvStatus(text, mode = '') {
-  els.tvStatusPill.classList.remove('connected', 'ready');
-  if (mode) els.tvStatusPill.classList.add(mode);
-  els.tvStatusText.textContent = text;
+  const nextConnected = mode === 'connected';
+  const nextReady = mode === 'ready';
+  if (els.tvStatusPill.classList.contains('connected') !== nextConnected) {
+    els.tvStatusPill.classList.toggle('connected', nextConnected);
+  }
+  if (els.tvStatusPill.classList.contains('ready') !== nextReady) {
+    els.tvStatusPill.classList.toggle('ready', nextReady);
+  }
+  if (els.tvStatusText.textContent !== text) {
+    els.tvStatusText.textContent = text;
+  }
 }
 
 function lockInterface() {
@@ -285,9 +336,9 @@ function updateConnectionStatus() {
   if (!state?.tvConnected) {
     setTvStatus('TV Not Connected');
   } else if (!state.tvAudioUnlocked) {
-    setTvStatus('TV Connected — Click TV tab to enable audio', 'connected');
+    setTvStatus('TV Tab Open — Enable audio in TV tab', 'connected');
   } else {
-    setTvStatus('TV Ready to Cast', 'ready');
+    setTvStatus('TV Tab Ready', 'ready');
   }
 }
 
@@ -323,6 +374,7 @@ function createQueueButton(label, title, className, onClick, disabled = false) {
   button.className = className;
   button.textContent = label;
   button.title = title;
+  button.setAttribute('aria-label', title);
   button.disabled = disabled || terminal;
   button.addEventListener('click', onClick);
   return button;
@@ -344,6 +396,8 @@ function renderQueue(state) {
     const item = document.createElement('div');
     item.className = `queue-item${index === state.currentIndex ? ' active' : ''}`;
 
+    const songTitle = typeof song.title === 'string' ? song.title : 'Untitled song';
+
     const number = document.createElement('div');
     number.className = 'queue-num';
     number.textContent = String(index + 1);
@@ -361,7 +415,7 @@ function renderQueue(state) {
     info.className = 'queue-info';
     const title = document.createElement('div');
     title.className = 'queue-title';
-    title.textContent = typeof song.title === 'string' ? song.title : 'Untitled song';
+    title.textContent = songTitle;
     const sub = document.createElement('div');
     sub.className = 'queue-sub';
     const details = [];
@@ -378,14 +432,35 @@ function renderQueue(state) {
     actions.append(
       createQueueButton(
         isSelected ? 'Selected' : 'Select',
-        'Select this song',
+        isSelected ? 'Currently selected song' : `Select ${songTitle}`,
         'btn btn-sm',
         () => runCommand({ type: 'SELECT_SONG', id: song.id }),
         isSelected
       ),
-      createQueueButton('↑', 'Move up', 'btn btn-sm', () => runCommand({ type: 'MOVE_SONG', id: song.id, direction: 'up' }), index === 0),
-      createQueueButton('↓', 'Move down', 'btn btn-sm', () => runCommand({ type: 'MOVE_SONG', id: song.id, direction: 'down' }), index === queue.length - 1),
-      createQueueButton('✕', 'Remove song', 'btn btn-sm btn-danger', () => runCommand({ type: 'REMOVE_SONG', id: song.id }))
+      createQueueButton(
+        '↑',
+        `Move ${songTitle} up`,
+        'btn btn-sm queue-move',
+        () => runCommand({ type: 'MOVE_SONG', id: song.id, direction: 'up' }),
+        index === 0
+      ),
+      createQueueButton(
+        '↓',
+        `Move ${songTitle} down`,
+        'btn btn-sm queue-move',
+        () => runCommand({ type: 'MOVE_SONG', id: song.id, direction: 'down' }),
+        index === queue.length - 1
+      ),
+      createQueueButton(
+        '✕',
+        `Remove ${songTitle} from queue`,
+        'btn btn-sm btn-danger queue-remove',
+        () => {
+          if (window.confirm(`Remove “${songTitle}” from the queue?`)) {
+            fireCommand({ type: 'REMOVE_SONG', id: song.id });
+          }
+        }
+      )
     );
 
     item.append(number, info, actions);
@@ -421,7 +496,10 @@ function renderState(state) {
   }
 
   const count = queue.length;
-  els.queueCounter.textContent = `${count} ${count === 1 ? 'song' : 'songs'}`;
+  const countLabel = `${count} ${count === 1 ? 'song' : 'songs'}`;
+  els.queueCounter.textContent = countLabel;
+  els.tabQueueCount.textContent = String(count);
+  els.tabPlaylist.setAttribute('aria-label', `Playlist, ${countLabel}`);
 
   const currentIndex = Number.isInteger(state.currentIndex) ? state.currentIndex : -1;
   const current = currentIndex >= 0 ? queue[currentIndex] : null;
@@ -459,6 +537,9 @@ function renderState(state) {
   els.btnStop.disabled = terminal || !hasSong;
   els.btnNext.disabled = terminal || count <= 1;
   els.btnClearQueue.disabled = terminal || count === 0;
+  els.miniPlayBtn.disabled = terminal || !hasSong;
+  els.miniRevealBtn.disabled = terminal || !hasSong;
+  els.miniNextBtn.disabled = terminal || count <= 1;
 
   if (document.activeElement !== els.durationSlider) {
     els.durationSlider.value = String(Number(state.durationSeconds) || 8);
@@ -548,6 +629,41 @@ function flashButton(button, message, original) {
   setTimeout(() => {
     button.textContent = original;
   }, 1600);
+}
+
+async function shareGuestLink(button) {
+  if (!roomCode) return;
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: latestState?.name || 'Guess Bollywood Song Game',
+        text: `Join room ${roomCode} and add a song to the party queue.`,
+        url: guestUrl,
+      });
+      return;
+    } catch (error) {
+      if (error?.name === 'AbortError') return;
+      // Fall back to copying when the share sheet is unavailable.
+    }
+  }
+  const copied = await copyText(guestUrl);
+  const original = button === els.shareInviteBtn ? 'Invite' : 'Share Guest Link';
+  flashButton(button, copied ? 'Guest link copied!' : 'Copy failed', original);
+}
+
+function openTvWindow() {
+  if (!hostToken) return;
+  const tvUrl = `${window.location.origin}/tv/${roomCode}#hostKey=${encodeURIComponent(hostToken)}`;
+  const tvWindow = window.open(tvUrl, `song_guesser_tv_${roomCode}`);
+  if (tvWindow) {
+    clearCommandError();
+  } else {
+    showCommandError('Your browser blocked the TV window. Allow pop-ups for this site and try again.');
+  }
+}
+
+function closeHeaderMenu() {
+  els.headerMenu?.removeAttribute('open');
 }
 
 async function loadStarterPlaylists() {
@@ -644,6 +760,14 @@ if (roomCode) {
   els.guestQr.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(guestUrl)}`;
   els.guestQr.style.display = 'block';
 }
+if (hostToken) {
+  els.hostResumeInput.value = privateHostUrl;
+} else {
+  els.hostResumeInput.value = '';
+  els.hostResumeInput.disabled = true;
+  els.revealHostLinkBtn.disabled = true;
+  els.copyHostLinkBtn.disabled = true;
+}
 
 if (!hostToken) {
   enterTerminal(
@@ -654,15 +778,46 @@ if (!hostToken) {
   enterTerminal('auth', 'This is not a valid game link. Open the private host resume link for your game.');
 }
 
-els.openTvBtn.addEventListener('click', () => {
-  if (!hostToken) return;
-  const tvUrl = `${window.location.origin}/tv/${roomCode}#hostKey=${encodeURIComponent(hostToken)}`;
-  const tvWindow = window.open(tvUrl, `song_guesser_tv_${roomCode}`);
-  if (tvWindow) {
-    clearCommandError();
-  } else {
-    showCommandError('Your browser blocked the TV window. Allow pop-ups for this site and try again.');
-  }
+els.openTvBtn.addEventListener('click', openTvWindow);
+els.openTvMobileBtn.addEventListener('click', () => {
+  closeHeaderMenu();
+  openTvWindow();
+});
+
+for (const tab of els.tabButtons) {
+  tab.addEventListener('click', () => selectHostTab(tab.dataset.tab));
+}
+
+els.hostTabs?.addEventListener('keydown', (event) => {
+  const currentIndex = els.tabButtons.indexOf(document.activeElement);
+  if (currentIndex === -1) return;
+
+  let nextIndex = null;
+  if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % els.tabButtons.length;
+  else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + els.tabButtons.length) % els.tabButtons.length;
+  else if (event.key === 'Home') nextIndex = 0;
+  else if (event.key === 'End') nextIndex = els.tabButtons.length - 1;
+  else return;
+
+  event.preventDefault();
+  const nextTab = els.tabButtons[nextIndex];
+  selectHostTab(nextTab.dataset.tab, { focusTab: true });
+});
+
+selectHostTab('play');
+els.shareInviteBtn.addEventListener('click', () => {
+  selectHostTab('setup');
+  requestAnimationFrame(() => {
+    els.inviteHeading?.scrollIntoView({ block: 'start' });
+    els.inviteHeading?.focus({ preventScroll: true });
+  });
+});
+els.shareGuestBtn.addEventListener('click', () => void shareGuestLink(els.shareGuestBtn));
+els.revealHostLinkBtn.addEventListener('click', () => {
+  const revealed = els.hostResumeInput.type === 'text';
+  els.hostResumeInput.type = revealed ? 'password' : 'text';
+  els.revealHostLinkBtn.textContent = revealed ? 'Reveal' : 'Hide';
+  els.revealHostLinkBtn.setAttribute('aria-pressed', String(!revealed));
 });
 
 els.btnPlay.addEventListener('click', () => fireCommand({ type: 'PLAY' }));
@@ -670,6 +825,9 @@ els.btnPlayAgain.addEventListener('click', () => fireCommand({ type: 'PLAY_AGAIN
 els.btnReveal.addEventListener('click', () => fireCommand({ type: 'REVEAL' }));
 els.btnStop.addEventListener('click', () => fireCommand({ type: 'STOP' }));
 els.btnNext.addEventListener('click', () => fireCommand({ type: 'NEXT' }));
+els.miniPlayBtn.addEventListener('click', () => fireCommand({ type: 'PLAY' }));
+els.miniRevealBtn.addEventListener('click', () => fireCommand({ type: 'REVEAL' }));
+els.miniNextBtn.addEventListener('click', () => fireCommand({ type: 'NEXT' }));
 
 els.durationSlider.addEventListener('input', (event) => {
   els.durationLabel.textContent = `${event.target.value} seconds`;
@@ -707,7 +865,7 @@ els.copyGuestUrlBtn.addEventListener('click', async () => {
 els.copyHostLinkBtn.addEventListener('click', async () => {
   if (!hostToken) return;
   const copied = await copyText(privateHostUrl);
-  flashButton(els.copyHostLinkBtn, copied ? 'Copied!' : 'Copy failed', 'Copy Private Host Resume Link');
+  flashButton(els.copyHostLinkBtn, copied ? 'Copied!' : 'Copy failed', 'Copy Private Host Link');
 });
 
 els.starterSelect.addEventListener('change', () => {
@@ -745,7 +903,7 @@ els.searchForm.addEventListener('submit', async (event) => {
 
     for (const item of results) {
       const row = document.createElement('div');
-      row.className = 'queue-item search-item';
+      row.className = 'queue-item search-item host-search-item';
 
       if (typeof item.thumbnail === 'string' && /^https?:\/\//i.test(item.thumbnail)) {
         const thumb = document.createElement('img');
@@ -849,3 +1007,9 @@ if (hostToken && /^[A-Z2-9]{6}$/.test(roomCode)) {
 window.addEventListener('online', () => {
   if (!terminal && hostToken && !socket) connectSocket();
 });
+
+const updateHeaderScrollState = () => {
+  els.hostHeader?.classList.toggle('is-scrolled', window.scrollY > 24);
+};
+window.addEventListener('scroll', updateHeaderScrollState, { passive: true });
+updateHeaderScrollState();
