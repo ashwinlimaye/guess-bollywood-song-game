@@ -9,7 +9,16 @@ const els = {
   roomCode: document.getElementById('room-code'),
   tvStatusPill: document.getElementById('tv-status-pill'),
   tvStatusText: document.getElementById('tv-status-text'),
-  openTvBtn: document.getElementById('open-tv-btn'),
+  castTvBtn: document.getElementById('cast-tv-btn'),
+  castDialog: document.getElementById('tv-cast-dialog'),
+  castDialogClose: document.getElementById('cast-dialog-close'),
+  castQr: document.getElementById('cast-qr'),
+  castTvUrl: document.getElementById('cast-tv-url'),
+  castShareBtn: document.getElementById('cast-share-btn'),
+  castCopyBtn: document.getElementById('cast-copy-btn'),
+  castOpenHereBtn: document.getElementById('cast-open-here-btn'),
+  emptyQueueHint: document.getElementById('empty-queue-hint'),
+  hintAddSongsBtn: document.getElementById('hint-add-songs-btn'),
   queueCounter: document.getElementById('queue-counter'),
   hostAccessError: document.getElementById('host-access-error'),
   commandError: document.getElementById('command-error'),
@@ -55,7 +64,6 @@ const els = {
   shareGuestBtn: document.getElementById('share-guest-btn'),
   hostResumeInput: document.getElementById('host-resume-input'),
   revealHostLinkBtn: document.getElementById('reveal-host-link-btn'),
-  openTvMobileBtn: document.getElementById('open-tv-mobile-btn'),
   miniPlayBtn: document.getElementById('mini-play-btn'),
   miniRevealBtn: document.getElementById('mini-reveal-btn'),
   miniNextBtn: document.getElementById('mini-next-btn'),
@@ -70,6 +78,7 @@ const els = {
 
 const guestUrl = `${window.location.origin}/guest/${roomCode}`;
 const privateHostUrl = hostResumeUrl({ code: roomCode, hostToken });
+const tvUrl = `${window.location.origin}/tv/${roomCode}#hostKey=${encodeURIComponent(hostToken)}`;
 
 let latestState = null;
 let rememberedGameName = '';
@@ -488,6 +497,11 @@ function renderState(state) {
   }
 
   updateConnectionStatus();
+  els.castTvBtn?.classList.toggle('is-ready', Boolean(state.tvConnected && state.tvAudioUnlocked));
+  els.castTvBtn?.setAttribute(
+    'aria-label',
+    state.tvConnected ? 'TV connected — open TV setup' : 'Cast game to TV'
+  );
 
   if (state.tvError) {
     showError(els.tvErrorBox, String(state.tvError));
@@ -500,6 +514,10 @@ function renderState(state) {
   els.queueCounter.textContent = countLabel;
   els.tabQueueCount.textContent = String(count);
   els.tabPlaylist.setAttribute('aria-label', `Playlist, ${countLabel}`);
+
+  // A brand-new game has no songs yet: point the host straight to the add flow.
+  els.emptyQueueHint.hidden = count !== 0;
+  els.hintAddSongsBtn.disabled = terminal || count !== 0;
 
   const currentIndex = Number.isInteger(state.currentIndex) ? state.currentIndex : -1;
   const current = currentIndex >= 0 ? queue[currentIndex] : null;
@@ -653,13 +671,50 @@ async function shareGuestLink(button) {
 
 function openTvWindow() {
   if (!hostToken) return;
-  const tvUrl = `${window.location.origin}/tv/${roomCode}#hostKey=${encodeURIComponent(hostToken)}`;
   const tvWindow = window.open(tvUrl, `song_guesser_tv_${roomCode}`);
   if (tvWindow) {
     clearCommandError();
   } else {
     showCommandError('Your browser blocked the TV window. Allow pop-ups for this site and try again.');
   }
+}
+
+function openCastDialog() {
+  if (!els.castDialog || !hostToken) return;
+  closeHeaderMenu();
+  if (typeof els.castDialog.showModal === 'function') {
+    els.castDialog.showModal();
+  } else {
+    els.castDialog.setAttribute('open', '');
+  }
+}
+
+function closeCastDialog() {
+  if (!els.castDialog) return;
+  if (typeof els.castDialog.close === 'function') {
+    els.castDialog.close();
+  } else {
+    els.castDialog.removeAttribute('open');
+  }
+}
+
+async function shareTvLink(button) {
+  if (!hostToken || !roomCode) return;
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: 'Open the Guess Song TV display',
+        text: 'Open this link on the TV to show the game.',
+        url: tvUrl,
+      });
+      return;
+    } catch (error) {
+      if (error?.name === 'AbortError') return;
+      // Fall back to copying when the native share sheet is unavailable.
+    }
+  }
+  const copied = await copyText(tvUrl);
+  flashButton(button, copied ? 'TV link copied!' : 'Copy failed', 'Share TV link');
 }
 
 function closeHeaderMenu() {
@@ -760,6 +815,12 @@ if (roomCode) {
   els.guestQr.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(guestUrl)}`;
   els.guestQr.style.display = 'block';
 }
+if (hostToken && roomCode) {
+  if (els.castTvUrl) els.castTvUrl.textContent = tvUrl;
+  if (els.castQr) {
+    els.castQr.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(tvUrl)}`;
+  }
+}
 if (hostToken) {
   els.hostResumeInput.value = privateHostUrl;
 } else {
@@ -778,10 +839,26 @@ if (!hostToken) {
   enterTerminal('auth', 'This is not a valid game link. Open the private host resume link for your game.');
 }
 
-els.openTvBtn.addEventListener('click', openTvWindow);
-els.openTvMobileBtn.addEventListener('click', () => {
-  closeHeaderMenu();
+els.castTvBtn?.addEventListener('click', openCastDialog);
+els.castDialogClose?.addEventListener('click', closeCastDialog);
+els.castDialog?.addEventListener('click', (event) => {
+  if (event.target === els.castDialog) closeCastDialog();
+});
+els.castShareBtn?.addEventListener('click', () => void shareTvLink(els.castShareBtn));
+els.castCopyBtn?.addEventListener('click', async () => {
+  const copied = await copyText(tvUrl);
+  flashButton(els.castCopyBtn, copied ? 'Copied!' : 'Copy failed', 'Copy link');
+});
+els.castOpenHereBtn?.addEventListener('click', () => {
+  closeCastDialog();
   openTvWindow();
+});
+els.hintAddSongsBtn?.addEventListener('click', () => {
+  selectHostTab('playlist');
+  requestAnimationFrame(() => {
+    els.searchInput?.focus({ preventScroll: true });
+    els.searchInput?.scrollIntoView({ block: 'center' });
+  });
 });
 
 for (const tab of els.tabButtons) {
