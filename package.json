@@ -8,7 +8,7 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "test": "node --test",
-    "check": "node --check src/index.js && node --check src/game-room.js && node --check public/host.js && node --check public/guest.js && node --check public/tv.js && wrangler deploy --dry-run"
+    "check": "node --check src/index.js && node --check src/game-room.js && node --check public/host.js && node --check public/guest.js && node --check public/tv.js && node --check public/home.js && node --check public/session.js && wrangler deploy --dry-run"
   },
   "devDependencies": {
     "wrangler": "^4.54.0"
