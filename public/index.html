@@ -5,41 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Host a Bollywood song-guessing party with friends, a shared TV, and secret song submissions." />
   <title>Guess Song Game</title>
+  <link rel="icon" href="/app-icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body class="host-body home-body">
-  <header class="host-header">
-    <div class="brand">
-      <div class="brand-icon" aria-hidden="true">♪</div>
+  <header class="host-header home-header">
+    <a class="brand" href="/" aria-label="Guess Song Game home">
+      <img class="brand-logo" src="/app-icon.svg" alt="" />
       <div class="brand-text">
         <h1>Guess Song Game</h1>
         <p>No accounts. No local server. Just add songs and play.</p>
       </div>
+    </a>
+    <div class="header-actions">
+      <button id="home-help-btn" class="btn btn-icon header-icon" type="button" aria-label="How to play" aria-haspopup="dialog" aria-controls="help-dialog">?</button>
     </div>
   </header>
 
   <main class="home-grid">
-    <section id="continue-game-panel" class="panel continue-panel" style="display: none;" aria-labelledby="continue-game-title">
+    <section id="continue-game-panel" class="panel continue-panel" hidden aria-labelledby="continue-game-title">
       <div class="continue-copy">
         <div class="eyebrow">Welcome back</div>
-        <h2 id="continue-game-title" class="panel-title">Continue last game</h2>
+        <h2 id="continue-game-title" class="panel-title">Continue your live game</h2>
         <p id="continue-game-meta" class="fine-print"></p>
       </div>
       <a id="continue-game-link" class="btn btn-primary btn-large" href="/">Continue Game →</a>
-    </section>
-
-    <section class="panel hero-panel">
-      <div class="eyebrow">A party game for your living room</div>
-      <h2>How well do your friends know Bollywood?</h2>
-      <p class="hero-copy">
-        Play the first few seconds of a hidden YouTube song on your TV, let everyone shout their guesses,
-        then reveal the answer. Friends can secretly contribute songs from their phones.
-      </p>
-      <ol class="how-it-works">
-        <li><strong>Create a room</strong> and open its TV display.</li>
-        <li><strong>Add a starter queue</strong>, individual videos, or a YouTube playlist.</li>
-        <li><strong>Share the guest link</strong> so friends can add their own picks.</li>
-      </ol>
     </section>
 
     <section class="panel create-panel">
@@ -55,27 +45,29 @@
       <p class="fine-print">Rooms are deleted after one hour of inactivity. Anyone with the guest link can submit songs.</p>
     </section>
 
-    <section class="panel resume-panel">
-      <h2 class="panel-title">Resume as host</h2>
-      <p class="muted-copy">Paste the private host resume link you saved when creating a game.</p>
-      <form id="resume-game-form" class="add-form">
-        <label class="field-label" for="resume-url-input">
-          Private host resume link
-          <input id="resume-url-input" class="input" type="url" placeholder="https://…/control/ABC123#hostKey=…" required />
-        </label>
-        <button class="btn btn-block" type="submit">Resume Game</button>
-        <div id="resume-error" class="error-box" style="display: none;"></div>
-      </form>
-      <p class="fine-print">The resume link grants full host access. Share the guest link with friends, never this private link.</p>
-    </section>
-
-    <section id="recent-games-panel" class="panel recent-panel" style="display: none;">
-      <h2 class="panel-title">Recent games on this device</h2>
-      <div id="recent-games" class="recent-games"></div>
-    </section>
+    <details class="panel resume-help-panel">
+      <summary>Already hosting a game?</summary>
+      <p class="muted-copy">Bookmark your private host link when you create a room, or tap the app icon here to return to a live game on this device. Expired games are removed automatically. The private link gives full control — never share it with guests.</p>
+    </details>
   </main>
 
   <footer class="site-footer">YouTube playback is provided by YouTube. Song and video rights remain with their respective owners.</footer>
+
+  <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
+    <div class="help-inner">
+      <div class="cast-dialog-head">
+        <h2 id="help-title">How to play</h2>
+        <button class="btn btn-icon" type="button" data-dialog-close aria-label="Close help">✕</button>
+      </div>
+      <ol class="setup-steps">
+        <li><strong>Create a room</strong> and share the invite icon with friends.</li>
+        <li><strong>Add songs</strong> on the Playlist tab — search YouTube, pick a starter playlist, or paste a link under Advanced.</li>
+        <li><strong>Get it on the TV</strong> with the Cast icon, or use the TV link from Setup on any device.</li>
+        <li><strong>Play a snippet</strong>, let everyone guess, then reveal the song. Guests can add their own picks from their phones.</li>
+      </ol>
+    </div>
+  </dialog>
+
   <script type="module" src="/home.js"></script>
 </body>
 </html>

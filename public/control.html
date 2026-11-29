@@ -4,17 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Host Controller — Guess Song Game</title>
+  <link rel="icon" href="/app-icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body class="host-body control-body" data-active-tab="play">
   <header class="host-header">
-    <div class="brand">
-      <div class="brand-icon" aria-hidden="true">♪</div>
+    <a class="brand" href="/" aria-label="Guess Song Game home">
+      <img class="brand-logo" src="/app-icon.svg" alt="" />
       <div class="brand-text">
         <h1 id="game-title">Guess Song Game</h1>
         <p>Host · Room <strong id="room-code">------</strong></p>
       </div>
-    </div>
+    </a>
 
     <div class="header-status">
       <div id="tv-status-pill" class="status-pill" role="status" aria-live="polite">
@@ -24,18 +25,13 @@
     </div>
 
     <div class="header-actions">
-      <button id="share-invite-btn" class="btn header-invite" type="button">Invite</button>
-      <button id="cast-tv-btn" class="btn btn-primary cast-trigger" type="button" aria-haspopup="dialog" aria-controls="tv-cast-dialog" aria-label="Cast game to TV">
-        <span class="desktop-only">📺 Cast to TV</span>
-        <span class="mobile-only">📺 TV</span>
+      <button id="cast-tv-btn" class="btn btn-icon header-icon cast-trigger" type="button" aria-haspopup="dialog" aria-controls="tv-cast-dialog" aria-label="Cast game to TV" title="Cast to TV">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20h3a1 1 0 0 0 1-1 4 4 0 0 0-4-4V20Zm0-4v2a2 2 0 0 1 2-2H2Zm0-4v2.2A5.8 5.8 0 0 1 7.8 20H10A7.8 7.8 0 0 0 2 12Zm16-7H6a2 2 0 0 0-2 2v2.1a8.8 8.8 0 0 1 2-.6V7h12v12h-4.4c.2.6.3 1.3.3 2H18a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/></svg>
       </button>
-      <a class="btn btn-sm desktop-only" href="/">New Game</a>
-      <details class="header-menu mobile-only">
-        <summary class="btn header-menu-summary">More</summary>
-        <div class="header-menu-panel">
-          <a class="btn btn-block" href="/">New Game</a>
-        </div>
-      </details>
+      <button id="share-invite-btn" class="btn btn-icon header-icon" type="button" aria-label="Invite friends" title="Invite friends">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8 2c-2.3 0-7 1.2-7 3.5V19h14v-2.5C21 14.2 16.3 13 14 13ZM6 13c-2.3 0-7 1.2-7 3.5V19h6v-2.5c0-.9.4-1.7 1.1-2.4C5.4 13.4 5.7 13 6 13Z"/></svg>
+      </button>
+      <button id="help-btn" class="btn btn-icon header-icon" type="button" aria-label="How to play" aria-haspopup="dialog" aria-controls="help-dialog" title="How to play">?</button>
     </div>
   </header>
 
@@ -81,6 +77,12 @@
             <button id="hint-add-songs-btn" class="btn btn-primary" type="button">Add songs →</button>
           </div>
 
+          <div id="up-next-card" class="up-next-card" hidden>
+            <img id="next-thumb" class="next-thumb" alt="" style="display: none;" />
+            <span class="next-label">Up next</span>
+            <span id="next-title" class="next-title"></span>
+          </div>
+
           <div class="phase-banner">
             <div>
               <div class="section-label">TV Screen State</div>
@@ -118,15 +120,7 @@
       </section>
 
       <section id="panel-playlist" class="tab-panel playlist-layout" role="tabpanel" aria-labelledby="tab-playlist" tabindex="0" hidden>
-        <section class="panel queue-card" aria-labelledby="queue-heading">
-          <h2 id="queue-heading" class="panel-title">
-            <span>Song Queue</span>
-            <button id="btn-clear-queue" class="btn btn-sm btn-danger" type="button">Clear</button>
-          </h2>
-          <div id="queue-list" class="queue-list"></div>
-        </section>
-
-        <section class="panel add-card hero-add-card" aria-labelledby="add-heading">
+        <section class="panel add-card hero-add-card sticky-add" aria-labelledby="add-heading">
           <h2 id="add-heading" class="panel-title">
             <span>Add songs</span>
             <span class="panel-meta">Search first — it's the fastest way</span>
@@ -178,26 +172,18 @@
             </div>
           </details>
         </section>
+
+        <section class="panel queue-card dense-queue" aria-labelledby="queue-heading">
+          <h2 id="queue-heading" class="panel-title">
+            <span>Song Queue</span>
+            <button id="btn-clear-queue" class="btn btn-sm btn-danger" type="button">Clear</button>
+          </h2>
+          <div id="queue-list" class="queue-list"></div>
+        </section>
       </section>
 
       <section id="panel-setup" class="tab-panel" role="tabpanel" aria-labelledby="tab-setup" tabindex="0" hidden>
         <div class="setup-grid">
-          <section id="invite-card" class="panel setup-card invite-card" aria-labelledby="invite-heading">
-            <h2 id="invite-heading" class="card-title" tabindex="-1">Invite friends</h2>
-            <p class="muted-copy">Guests can add songs from their phones. Only the host sees the full queue.</p>
-            <div class="share-row">
-              <img id="guest-qr" class="share-qr" alt="Guest QR Code" />
-              <div class="share-details">
-                <div>Room code: <strong id="guest-room-code">------</strong></div>
-                <div id="guest-url-text" class="share-url">Loading…</div>
-                <div class="button-row">
-                  <button id="share-guest-btn" class="btn btn-primary" type="button">Share Guest Link</button>
-                  <button id="copy-guest-url-btn" class="btn" type="button">Copy Guest Link</button>
-                </div>
-              </div>
-            </div>
-          </section>
-
           <section class="panel setup-card" aria-labelledby="preferences-heading">
             <h2 id="preferences-heading" class="card-title">TV preferences</h2>
             <label class="check-label">
@@ -212,40 +198,40 @@
 
           <section class="panel setup-card host-access-card" aria-labelledby="host-access-heading">
             <h2 id="host-access-heading" class="card-title">Your private host access</h2>
-            <p class="muted-copy">Bookmark this page (the address in your browser bar) to return as host. The private resume link below also works on another device.</p>
+            <p class="muted-copy">Bookmark this page to return as host. The private resume link below also works on another device — never share it.</p>
             <label class="field-label" for="host-resume-input">Private host resume link</label>
             <div class="secret-row">
               <input id="host-resume-input" class="input" type="password" readonly autocomplete="off" spellcheck="false" />
               <button id="reveal-host-link-btn" class="btn" type="button" aria-pressed="false">Reveal</button>
             </div>
             <button id="copy-host-link-btn" class="btn btn-block" type="button">Copy Private Host Link</button>
-            <p class="fine-print warning-copy">Never share this link. Anyone with it can control the game. The TV tab URL also contains this private key, so do not project the browser address bar.</p>
           </section>
 
-          <section class="panel setup-card" aria-labelledby="help-heading">
-            <h2 id="help-heading" class="card-title">TV and room help</h2>
-            <p class="muted-copy"><strong>Get the TV screen on your television:</strong></p>
-            <ol class="setup-steps">
-              <li>Tap <strong>📺 Cast to TV</strong> in the header.</li>
-              <li>Scan the QR code or share the TV link, and open it on your TV (or a laptop/device connected to it).</li>
-              <li>Tap <strong>Enable Audio &amp; Ready TV</strong> on the TV screen.</li>
-              <li>Return here to run the game — the status shows <strong>TV Ready</strong> when connected.</li>
-            </ol>
-            <p class="fine-print">On phones without Cast support, scan the TV link QR or open it on your TV. On a laptop, use <strong>Open TV display on this device</strong> and the browser's Cast menu.</p>
+          <section class="panel setup-card" aria-labelledby="tv-link-heading">
+            <h2 id="tv-link-heading" class="card-title">TV connection</h2>
+            <p class="muted-copy">The Cast icon in the header puts the game on a Chromecast. For any other TV, open the TV link there instead.</p>
             <button id="tv-link-btn" class="btn btn-block" type="button">Open TV link / QR</button>
-            <p class="muted-copy">This room is deleted after one hour without a host command, TV update, or guest submission.</p>
-            <a class="btn btn-block" href="/">Start a New Game</a>
           </section>
         </div>
       </section>
     </div>
   </main>
 
-  <nav id="mobile-player" class="mobile-player" aria-label="Quick playback controls">
-    <button id="mini-play-btn" class="btn btn-primary" type="button">▶ Play</button>
-    <button id="mini-reveal-btn" class="btn btn-accent" type="button">★ Reveal</button>
-    <button id="mini-next-btn" class="btn" type="button">⏭ Next</button>
-  </nav>
+  <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
+    <div class="help-inner">
+      <div class="cast-dialog-head">
+        <h2 id="help-title">How to play</h2>
+        <button class="btn btn-icon" type="button" data-dialog-close aria-label="Close help">✕</button>
+      </div>
+      <ol class="setup-steps">
+        <li><strong>Invite</strong> friends with the header icon — they can add songs from their phones.</li>
+        <li><strong>Add songs</strong> on the Playlist tab: search YouTube, use a quick-start playlist, or paste a link under Advanced.</li>
+        <li><strong>Get it on the TV</strong> with the header Cast icon, or use Setup → Open TV link / QR.</li>
+        <li><strong>Play a snippet</strong>, let everyone guess the Bollywood song, then reveal the answer. Tap a queue item's play icon to make it next.</li>
+      </ol>
+      <p class="fine-print">Rooms expire after one hour of inactivity. The private host link grants full control — keep it to yourself.</p>
+    </div>
+  </dialog>
 
   <dialog id="tv-cast-dialog" class="cast-dialog" aria-labelledby="cast-dialog-title">
     <div class="cast-dialog-inner">

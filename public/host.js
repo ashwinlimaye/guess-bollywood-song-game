@@ -56,25 +56,20 @@ const els = {
   btnLoadStarter: document.getElementById('btn-load-starter'),
   btnClearQueue: document.getElementById('btn-clear-queue'),
   queueList: document.getElementById('queue-list'),
-  guestUrlText: document.getElementById('guest-url-text'),
-  guestQr: document.getElementById('guest-qr'),
-  guestRoomCode: document.getElementById('guest-room-code'),
-  copyGuestUrlBtn: document.getElementById('copy-guest-url-btn'),
+  nextThumb: document.getElementById('next-thumb'),
+  nextTitle: document.getElementById('next-title'),
+  upNextCard: document.getElementById('up-next-card'),
   copyHostLinkBtn: document.getElementById('copy-host-link-btn'),
   shareInviteBtn: document.getElementById('share-invite-btn'),
-  shareGuestBtn: document.getElementById('share-guest-btn'),
   hostResumeInput: document.getElementById('host-resume-input'),
   revealHostLinkBtn: document.getElementById('reveal-host-link-btn'),
-  miniPlayBtn: document.getElementById('mini-play-btn'),
-  miniRevealBtn: document.getElementById('mini-reveal-btn'),
-  miniNextBtn: document.getElementById('mini-next-btn'),
-  headerMenu: document.querySelector('.header-menu'),
+  helpDialog: document.getElementById('help-dialog'),
+  helpBtn: document.getElementById('help-btn'),
   hostHeader: document.querySelector('.host-header'),
   hostTabs: document.getElementById('host-tabs'),
   tabButtons: Array.from(document.querySelectorAll('[role="tab"][data-tab]')),
   tabPlaylist: document.getElementById('tab-playlist'),
   tabQueueCount: document.getElementById('tab-queue-count'),
-  inviteHeading: document.getElementById('invite-heading'),
 };
 
 const guestUrl = `${window.location.origin}/guest/${roomCode}`;
@@ -432,11 +427,7 @@ function renderQueue(state) {
     title.textContent = songTitle;
     const sub = document.createElement('div');
     sub.className = 'queue-sub';
-    const details = [];
-    if (song.author) details.push(String(song.author));
-    details.push(`Start: ${Number(song.startSeconds) || 0}s`);
-    if (song.addedBy) details.push(`Added by ${String(song.addedBy)}`);
-    sub.textContent = details.join(' • ');
+    sub.textContent = song.addedBy ? `Added by ${String(song.addedBy)}` : String(song.author || '');
     info.append(title, sub);
 
     const actions = document.createElement('div');
@@ -445,25 +436,11 @@ function renderQueue(state) {
     const isSelected = index === state.currentIndex;
     actions.append(
       createQueueButton(
-        isSelected ? 'Selected' : 'Select',
-        isSelected ? 'Currently selected song' : `Select ${songTitle}`,
-        'btn btn-sm',
+        '▶',
+        isSelected ? 'Current song' : `Make ${songTitle} next`,
+        'btn btn-sm queue-next',
         () => runCommand({ type: 'SELECT_SONG', id: song.id }),
         isSelected
-      ),
-      createQueueButton(
-        '↑',
-        `Move ${songTitle} up`,
-        'btn btn-sm queue-move',
-        () => runCommand({ type: 'MOVE_SONG', id: song.id, direction: 'up' }),
-        index === 0
-      ),
-      createQueueButton(
-        '↓',
-        `Move ${songTitle} down`,
-        'btn btn-sm queue-move',
-        () => runCommand({ type: 'MOVE_SONG', id: song.id, direction: 'down' }),
-        index === queue.length - 1
       ),
       createQueueButton(
         '✕',
@@ -489,7 +466,6 @@ function renderState(state) {
 
   if (typeof state.code === 'string') {
     els.roomCode.textContent = state.code;
-    els.guestRoomCode.textContent = state.code;
   }
 
   if (typeof state.name === 'string' && state.name) {
@@ -536,16 +512,30 @@ function renderState(state) {
       els.currentThumb.style.display = 'none';
     }
     els.currentTitle.textContent = typeof current.title === 'string' ? current.title : 'Untitled song';
-    const parts = [`Track ${currentIndex + 1} of ${count}`];
-    if (current.author) parts.push(String(current.author));
-    parts.push(`Starts at ${Number(current.startSeconds) || 0}s`);
-    if (current.addedBy) parts.push(`Added by ${String(current.addedBy)}`);
-    els.currentSub.textContent = parts.join(' • ');
+    els.currentSub.textContent = current.addedBy ? `Added by ${String(current.addedBy)}` : '';
   } else {
     els.currentThumb.removeAttribute('src');
     els.currentThumb.style.display = 'none';
     els.currentTitle.textContent = 'No song selected';
     els.currentSub.textContent = 'Add a starter playlist or YouTube link to start';
+  }
+
+  const next = queue[currentIndex + 1] || null;
+  els.upNextCard.hidden = !next;
+  if (next) {
+    const nextSrc = thumbnailFor(next);
+    if (nextSrc) {
+      els.nextThumb.src = nextSrc;
+      els.nextThumb.style.display = 'block';
+    } else {
+      els.nextThumb.removeAttribute('src');
+      els.nextThumb.style.display = 'none';
+    }
+    els.nextTitle.textContent = typeof next.title === 'string' ? next.title : 'Untitled song';
+  } else {
+    els.nextThumb.removeAttribute('src');
+    els.nextThumb.style.display = 'none';
+    els.nextTitle.textContent = '';
   }
 
   const phase = typeof state.phase === 'string' ? state.phase : 'IDLE';
@@ -560,9 +550,6 @@ function renderState(state) {
   els.btnStop.disabled = terminal || !hasSong;
   els.btnNext.disabled = terminal || count <= 1;
   els.btnClearQueue.disabled = terminal || count === 0;
-  els.miniPlayBtn.disabled = terminal || !hasSong;
-  els.miniRevealBtn.disabled = terminal || !hasSong;
-  els.miniNextBtn.disabled = terminal || count <= 1;
 
   if (document.activeElement !== els.durationSlider) {
     els.durationSlider.value = String(Number(state.durationSeconds) || 8);
@@ -647,10 +634,13 @@ async function copyText(text) {
   }
 }
 
-function flashButton(button, message, original) {
+function flashButton(button, message) {
+  if (!button) return;
+  const originalHtml = button.dataset.originalHtml || button.innerHTML;
+  button.dataset.originalHtml = originalHtml;
   button.textContent = message;
   setTimeout(() => {
-    button.textContent = original;
+    button.innerHTML = originalHtml;
   }, 1600);
 }
 
@@ -670,8 +660,7 @@ async function shareGuestLink(button) {
     }
   }
   const copied = await copyText(guestUrl);
-  const original = button === els.shareInviteBtn ? 'Invite' : 'Share Guest Link';
-  flashButton(button, copied ? 'Guest link copied!' : 'Copy failed', original);
+  flashButton(button, copied ? 'Link copied!' : 'Copy failed');
 }
 
 function openTvWindow() {
@@ -766,7 +755,6 @@ function handleCastClick() {
 
 function openCastDialog() {
   if (!els.castDialog || !hostToken) return;
-  closeHeaderMenu();
   if (typeof els.castDialog.showModal === 'function') {
     els.castDialog.showModal();
   } else {
@@ -799,11 +787,7 @@ async function shareTvLink(button) {
     }
   }
   const copied = await copyText(tvUrl);
-  flashButton(button, copied ? 'TV link copied!' : 'Copy failed', 'Share TV link');
-}
-
-function closeHeaderMenu() {
-  els.headerMenu?.removeAttribute('open');
+  flashButton(button, copied ? 'TV link copied!' : 'Copy failed');
 }
 
 async function loadStarterPlaylists() {
@@ -894,12 +878,6 @@ async function loadStarter() {
 }
 
 els.roomCode.textContent = roomCode || '------';
-els.guestRoomCode.textContent = roomCode || '------';
-els.guestUrlText.textContent = roomCode ? guestUrl : 'Unavailable';
-if (roomCode) {
-  els.guestQr.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(guestUrl)}`;
-  els.guestQr.style.display = 'block';
-}
 if (hostToken && roomCode) {
   if (els.castTvUrl) els.castTvUrl.textContent = tvUrl;
   if (els.castQr) {
@@ -933,7 +911,7 @@ els.castDialog?.addEventListener('click', (event) => {
 els.castShareBtn?.addEventListener('click', () => void shareTvLink(els.castShareBtn));
 els.castCopyBtn?.addEventListener('click', async () => {
   const copied = await copyText(tvUrl);
-  flashButton(els.castCopyBtn, copied ? 'Copied!' : 'Copy failed', 'Copy link');
+  flashButton(els.castCopyBtn, copied ? 'Copied!' : 'Copy failed');
 });
 els.castOpenHereBtn?.addEventListener('click', () => {
   closeCastDialog();
@@ -968,14 +946,12 @@ els.hostTabs?.addEventListener('keydown', (event) => {
 });
 
 selectHostTab('play');
-els.shareInviteBtn.addEventListener('click', () => {
-  selectHostTab('setup');
-  requestAnimationFrame(() => {
-    els.inviteHeading?.scrollIntoView({ block: 'start' });
-    els.inviteHeading?.focus({ preventScroll: true });
-  });
+els.shareInviteBtn?.addEventListener('click', () => void shareGuestLink(els.shareInviteBtn));
+els.helpBtn?.addEventListener('click', () => els.helpDialog?.showModal());
+els.helpDialog?.querySelector('[data-dialog-close]')?.addEventListener('click', () => els.helpDialog.close());
+els.helpDialog?.addEventListener('click', (event) => {
+  if (event.target === els.helpDialog) els.helpDialog.close();
 });
-els.shareGuestBtn.addEventListener('click', () => void shareGuestLink(els.shareGuestBtn));
 els.revealHostLinkBtn.addEventListener('click', () => {
   const revealed = els.hostResumeInput.type === 'text';
   els.hostResumeInput.type = revealed ? 'password' : 'text';
@@ -988,9 +964,6 @@ els.btnPlayAgain.addEventListener('click', () => fireCommand({ type: 'PLAY_AGAIN
 els.btnReveal.addEventListener('click', () => fireCommand({ type: 'REVEAL' }));
 els.btnStop.addEventListener('click', () => fireCommand({ type: 'STOP' }));
 els.btnNext.addEventListener('click', () => fireCommand({ type: 'NEXT' }));
-els.miniPlayBtn.addEventListener('click', () => fireCommand({ type: 'PLAY' }));
-els.miniRevealBtn.addEventListener('click', () => fireCommand({ type: 'REVEAL' }));
-els.miniNextBtn.addEventListener('click', () => fireCommand({ type: 'NEXT' }));
 
 els.durationSlider.addEventListener('input', (event) => {
   els.durationLabel.textContent = `${event.target.value} seconds`;
@@ -1019,16 +992,10 @@ els.btnClearQueue.addEventListener('click', () => {
   }
 });
 
-els.copyGuestUrlBtn.addEventListener('click', async () => {
-  if (!roomCode) return;
-  const copied = await copyText(guestUrl);
-  flashButton(els.copyGuestUrlBtn, copied ? 'Copied!' : 'Copy failed', 'Copy Guest Link');
-});
-
 els.copyHostLinkBtn.addEventListener('click', async () => {
   if (!hostToken) return;
   const copied = await copyText(privateHostUrl);
-  flashButton(els.copyHostLinkBtn, copied ? 'Copied!' : 'Copy failed', 'Copy Private Host Link');
+  flashButton(els.copyHostLinkBtn, copied ? 'Copied!' : 'Copy failed');
 });
 
 els.starterSelect.addEventListener('change', () => {

@@ -55,6 +55,36 @@ test('Cast support is opt-in and the TV link flow remains available', () => {
   assert.match(worker, /publicConfig\(env\)/);
 });
 
+test('home offers a verified continue link but no resume paste or recent-game list', () => {
+  const home = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  const homeScript = readFileSync(new URL('../public/home.js', import.meta.url), 'utf8');
+
+  assert.match(home, /id="continue-game-panel"/);
+  assert.match(home, /id="help-dialog"/);
+  assert.doesNotMatch(home, /id="resume-game-form"/);
+  assert.doesNotMatch(home, /id="recent-games-panel"/);
+  assert.match(homeScript, /api\/games\/\$\{game\.code\}\/public/);
+  assert.match(homeScript, /forgetHostGame/);
+});
+
+test('host header has four icon actions and the play stage shows up next', () => {
+  for (const id of ['cast-tv-btn', 'share-invite-btn', 'help-btn']) {
+    assert.match(html, new RegExp(`id="${id}"`));
+  }
+  assert.match(html, /class="brand" href="\/"/);
+  assert.match(html, /src="\/app-icon\.svg"/);
+  assert.match(html, /id="up-next-card"/);
+  assert.match(html, /id="next-title"/);
+  assert.doesNotMatch(html, /id="mobile-player"/);
+  assert.match(html, /class="advanced-add"/);
+});
+
+test('queue rows keep only a play-next icon and a delete icon', () => {
+  assert.doesNotMatch(script, /type: 'MOVE_SONG'/);
+  assert.match(script, /queue-next/);
+  assert.match(script, /SELECT_SONG/);
+});
+
 test('Cast receiver loads the CAF framework and hands the TV session to the existing TV page', () => {
   const receiverHtml = readFileSync(new URL('../public/receiver.html', import.meta.url), 'utf8');
   const receiverJs = readFileSync(new URL('../public/receiver.js', import.meta.url), 'utf8');
