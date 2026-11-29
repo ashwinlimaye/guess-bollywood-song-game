@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guess Song Game — TV Receiver</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; color: #f3f6ff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+    #receiver-message { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 32px; }
+    #receiver-message h1 { margin: 0; font-size: 2rem; }
+    #receiver-message p { margin: 0; max-width: 40rem; color: #9aa4c4; line-height: 1.5; }
+    #receiver-frame { position: fixed; inset: 0; width: 100vw; height: 100vh; border: 0; display: none; }
+  </style>
+</head>
+<body>
+  <div id="receiver-message">
+    <h1>Guess Song Game</h1>
+    <p id="receiver-copy">Connect from the host controller to show the game on this screen.</p>
+  </div>
+  <iframe id="receiver-frame" title="Guess Song Game TV display" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+
+  <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+  <script src="/receiver.js"></script>
+</body>
+</html>

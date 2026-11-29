@@ -24,6 +24,7 @@ test('mobile onboarding keeps a direct TV button, an empty-queue CTA, and a sear
     'cast-share-btn',
     'cast-copy-btn',
     'cast-open-here-btn',
+    'tv-link-btn',
     'empty-queue-hint',
     'hint-add-songs-btn',
     'yt-search-form',
@@ -41,4 +42,25 @@ test('mobile onboarding keeps a direct TV button, an empty-queue CTA, and a sear
   assert.match(html, /<details class="advanced-add">/);
   assert.ok(html.indexOf('id="yt-search-form"') < html.indexOf('id="starter-playlist-select"'));
   assert.ok(html.indexOf('id="starter-playlist-select"') < html.indexOf('id="add-song-form"'));
+});
+
+test('Cast support is opt-in and the TV link flow remains available', () => {
+  assert.match(script, /requestCastSession\(\)/);
+  assert.match(script, /fetch\('\/api\/config'/);
+  assert.match(script, /urn:x-cast:com\.guesssong\.game/);
+  assert.match(html, /id="tv-link-btn"/);
+
+  const worker = readFileSync(new URL('../src/index.js', import.meta.url), 'utf8');
+  assert.match(worker, /path === '\/api\/config'/);
+  assert.match(worker, /publicConfig\(env\)/);
+});
+
+test('Cast receiver loads the CAF framework and hands the TV session to the existing TV page', () => {
+  const receiverHtml = readFileSync(new URL('../public/receiver.html', import.meta.url), 'utf8');
+  const receiverJs = readFileSync(new URL('../public/receiver.js', import.meta.url), 'utf8');
+
+  assert.match(receiverHtml, /caf_receiver\/v3\/cast_receiver_framework\.js/);
+  assert.match(receiverHtml, /id="receiver-frame"/);
+  assert.match(receiverJs, /urn:x-cast:com\.guesssong\.game/);
+  assert.match(receiverJs, /\/tv\/\$\{code\}\?cast=1#hostKey=/);
 });

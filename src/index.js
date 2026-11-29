@@ -1,6 +1,7 @@
 import { GameRoom } from './game-room.js';
 import { RateLimiter } from './rate-limiter.js';
 import { starterPlaylistSummaries } from './data/starter-playlists.js';
+import { publicConfig } from './lib/config.js';
 import { json, readJson, withSecurityHeaders } from './lib/http.js';
 import { randomRoomCode, randomToken, sha256 } from './lib/security.js';
 
@@ -111,6 +112,10 @@ export default {
       }
       if (path === '/api/starter-playlists') {
         if (request.method === 'GET') return json({ playlists: starterPlaylistSummaries() });
+        return json({ error: 'Method not allowed.' }, 405, { Allow: 'GET' });
+      }
+      if (path === '/api/config') {
+        if (request.method === 'GET') return json(publicConfig(env));
         return json({ error: 'Method not allowed.' }, 405, { Allow: 'GET' });
       }
 
