@@ -56,6 +56,9 @@ const els = {
   btnLoadStarter: document.getElementById('btn-load-starter'),
   btnClearQueue: document.getElementById('btn-clear-queue'),
   queueList: document.getElementById('queue-list'),
+  playedCard: document.getElementById('played-card'),
+  playedSummary: document.getElementById('played-summary'),
+  playedList: document.getElementById('played-list'),
   nextThumb: document.getElementById('next-thumb'),
   nextTitle: document.getElementById('next-title'),
   upNextCard: document.getElementById('up-next-card'),
@@ -389,8 +392,59 @@ function createQueueButton(label, title, className, onClick, disabled = false) {
   return button;
 }
 
+function songInfo(song, fallback = 'Untitled song') {
+  const info = document.createElement('div');
+  info.className = 'queue-info';
+  const title = document.createElement('div');
+  title.className = 'queue-title';
+  title.textContent = typeof song.title === 'string' ? song.title : fallback;
+  const sub = document.createElement('div');
+  sub.className = 'queue-sub';
+  sub.textContent = song.addedBy ? `Added by ${String(song.addedBy)}` : String(song.author || '');
+  info.append(title, sub);
+  return info;
+}
+
+function appendThumbnail(row, song) {
+  const thumbnailSrc = thumbnailFor(song);
+  if (thumbnailSrc) {
+    const thumb = document.createElement('img');
+    thumb.className = 'queue-thumb';
+    thumb.src = thumbnailSrc;
+    thumb.alt = '';
+    row.appendChild(thumb);
+  }
+}
+
+function renderPlayed(played) {
+  els.playedSummary.textContent = played.length === 1
+    ? '1 song played'
+    : `${played.length} songs played`;
+  els.playedList.replaceChildren();
+
+  if (played.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'played-empty';
+    empty.textContent = 'No songs played yet.';
+    els.playedList.appendChild(empty);
+    return;
+  }
+
+  for (const song of played) {
+    const row = document.createElement('div');
+    row.className = 'queue-item played-item';
+    appendThumbnail(row, song);
+    row.appendChild(songInfo(song));
+    els.playedList.appendChild(row);
+  }
+}
+
 function renderQueue(state) {
   const queue = Array.isArray(state.queue) ? state.queue : [];
+  const played = Array.isArray(state.played) ? state.played : [];
+  const currentIndex = Number.isInteger(state.currentIndex) ? state.currentIndex : -1;
+
+  renderPlayed(played);
   els.queueList.replaceChildren();
 
   if (queue.length === 0) {
@@ -401,39 +455,29 @@ function renderQueue(state) {
     return;
   }
 
+  // The current song leads the list; the rest of the playlist follows in order.
+  const ordered = [];
+  if (currentIndex >= 0 && queue[currentIndex]) ordered.push(queue[currentIndex]);
   queue.forEach((song, index) => {
+    if (index !== currentIndex) ordered.push(song);
+  });
+
+  ordered.forEach((song, position) => {
     const item = document.createElement('div');
-    item.className = `queue-item${index === state.currentIndex ? ' active' : ''}`;
+    item.className = `queue-item${position === 0 && currentIndex >= 0 ? ' active' : ''}`;
 
     const songTitle = typeof song.title === 'string' ? song.title : 'Untitled song';
 
     const number = document.createElement('div');
     number.className = 'queue-num';
-    number.textContent = String(index + 1);
+    number.textContent = String(position + 1);
 
-    const thumbnailSrc = thumbnailFor(song);
-    if (thumbnailSrc) {
-      const thumb = document.createElement('img');
-      thumb.className = 'queue-thumb';
-      thumb.src = thumbnailSrc;
-      thumb.alt = '';
-      item.appendChild(thumb);
-    }
-
-    const info = document.createElement('div');
-    info.className = 'queue-info';
-    const title = document.createElement('div');
-    title.className = 'queue-title';
-    title.textContent = songTitle;
-    const sub = document.createElement('div');
-    sub.className = 'queue-sub';
-    sub.textContent = song.addedBy ? `Added by ${String(song.addedBy)}` : String(song.author || '');
-    info.append(title, sub);
-
+    appendThumbnail(item, song);
+    const info = songInfo(song, songTitle);
     const actions = document.createElement('div');
     actions.className = 'queue-actions';
 
-    const isSelected = index === state.currentIndex;
+    const isSelected = position === 0 && currentIndex >= 0;
     actions.append(
       createQueueButton(
         '▶',
@@ -548,7 +592,7 @@ function renderState(state) {
   els.btnPlayAgain.disabled = terminal || !hasSong;
   els.btnReveal.disabled = terminal || !hasSong;
   els.btnStop.disabled = terminal || !hasSong;
-  els.btnNext.disabled = terminal || count <= 1;
+  els.btnNext.disabled = terminal || !current;
   els.btnClearQueue.disabled = terminal || count === 0;
 
   if (document.activeElement !== els.durationSlider) {

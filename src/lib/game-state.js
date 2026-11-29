@@ -7,6 +7,7 @@ export const ROOM_IDLE_MS = 60 * 60 * 1000;
 export function createGameState() {
   return {
     queue: [],
+    played: [],
     currentIndex: -1,
     durationSeconds: 8,
     phase: 'IDLE',
@@ -161,6 +162,7 @@ export function applyCommand(state, body) {
 
     case 'CLEAR_QUEUE':
       state.queue = [];
+      state.played = [];
       state.currentIndex = -1;
       state.phase = 'IDLE';
       state.remainingSeconds = state.durationSeconds;
@@ -221,14 +223,22 @@ export function applyCommand(state, body) {
       if (state.phase !== 'REVEALED') state.phase = 'IDLE';
       return { ok: true };
 
-    case 'NEXT':
+    case 'NEXT': {
       if (state.queue.length === 0) return { ok: true };
-      state.currentIndex = (state.currentIndex + 1) % state.queue.length;
+      // Finishing a song moves it out of the active queue into played history.
+      if (!Array.isArray(state.played)) state.played = [];
+      const index = state.currentIndex >= 0 && state.currentIndex < state.queue.length
+        ? state.currentIndex
+        : 0;
+      const [finished] = state.queue.splice(index, 1);
+      if (finished) state.played.push(finished);
+      state.currentIndex = state.queue.length === 0 ? -1 : Math.min(index, state.queue.length - 1);
       state.phase = 'IDLE';
       state.remainingSeconds = state.durationSeconds;
       state.lastAction = 'RESET';
       state.actionNonce += 1;
       return { ok: true };
+    }
 
     case 'RESET':
       state.phase = 'IDLE';
