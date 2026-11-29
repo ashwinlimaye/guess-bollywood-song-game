@@ -4,8 +4,17 @@ const hostToken = new URLSearchParams(window.location.hash.slice(1)).get('hostKe
 const autoUnlock = new URLSearchParams(window.location.search).get('cast') === '1';
 const guestUrl = `${window.location.origin}/guest/${roomCode}`;
 
+// Safari on iOS does not carry a click on this page into YouTube's
+// cross-origin iframe, so a programmatic play can be blocked until the viewer
+// taps the player itself. Keep the action armed instead of reporting a false
+// failure, and tell the user what to do.
+const isIosDevice = /iPad|iPhone|iPod/.test(navigator.userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
 const els = {
   audioOverlay: document.getElementById('audio-unlock-overlay'),
+  audioOverlayIosTip: document.getElementById('audio-overlay-ios-tip'),
+  iosTapTip: document.getElementById('tv-ios-tap-tip'),
   statusOverlay: document.getElementById('tv-status-overlay'),
   statusTitle: document.getElementById('tv-status-title'),
   statusCopy: document.getElementById('tv-status-copy'),
@@ -36,6 +45,8 @@ const REVEAL_PLAY_SECONDS = 60;
 let player = null;
 let playerReady = false;
 let audioUnlocked = false;
+let waitingForIosTap = false;
+let playbackErrorReported = false;
 let latestState = null;
 let lastHandledNonce = -1;
 let loadedVideoId = null;
@@ -73,11 +84,27 @@ function startLoadWatchdog() {
   clearLoadWatchdog();
   loadWatchdog = setTimeout(() => {
     if (!snippetMode && !revealMode) return;
+    loadWatchdog = null;
+
+    if (isIosDevice) {
+      // Keep the action armed: iOS Safari may just be waiting for a gesture
+      // inside the YouTube iframe. A later PLAYING event completes the cue.
+      waitingForIosTap = true;
+      playbackErrorReported = true;
+      showIosTapTip(true);
+      void reportTvStatus({
+        phase: 'LOADING',
+        tvError: 'On iPhone or iPad, tap the video once to start playback; the song will continue from there.',
+      });
+      return;
+    }
+
     snippetMode = false;
     revealMode = false;
+    playbackErrorReported = true;
     stopCountdownTimer();
     setCoverView('IDLE');
-    reportTvStatus({
+    void reportTvStatus({
       phase: 'IDLE',
       tvError: 'Playback did not start within 10 seconds. Click inside the TV tab to unlock audio, or try another YouTube video.',
     });
@@ -131,6 +158,16 @@ function setCoverView(mode) {
     els.idleHeadline.textContent = 'Loading…';
     els.idleSub.textContent = 'Cueing up the next track';
   }
+}
+
+function showIosTapTip(show) {
+  if (!isIosDevice || !els.iosTapTip) return;
+  els.iosTapTip.style.display = show ? 'block' : 'none';
+}
+
+function clearIosWait() {
+  waitingForIosTap = false;
+  showIosTapTip(false);
 }
 
 function updateCountdownVisual(remainingMs, totalMs) {
@@ -247,6 +284,13 @@ function initYouTubePlayer() {
         }
         if (event.data === window.YT.PlayerState.PLAYING) {
           clearLoadWatchdog();
+          clearIosWait();
+          if (isIosDevice || playbackErrorReported) {
+            // The iframe produced sound, so any earlier "tap to play" hint is
+            // no longer accurate and the host can show TV Ready.
+            playbackErrorReported = false;
+            void reportTvStatus({ tvConnected: true, tvAudioUnlocked: true, tvError: null });
+          }
           if (snippetMode && !countdownTimer) {
             startSnippetCountdown(latestState?.durationSeconds || 8);
           } else if (revealMode && !countdownTimer) {
@@ -268,6 +312,8 @@ function initYouTubePlayer() {
       },
       onError: (event) => {
         clearLoadWatchdog();
+        clearIosWait();
+        playbackErrorReported = true;
         stopCountdownTimer();
         snippetMode = false;
         revealMode = false;
@@ -293,6 +339,7 @@ function handleAction(state) {
 
   if (state.lastAction === 'RESET' || !song) {
     clearLoadWatchdog();
+    clearIosWait();
     stopCountdownTimer();
     snippetMode = false;
     revealMode = false;
@@ -303,6 +350,7 @@ function handleAction(state) {
 
   if (state.lastAction === 'STOP') {
     clearLoadWatchdog();
+    clearIosWait();
     stopCountdownTimer();
     snippetMode = false;
     revealMode = false;
@@ -420,6 +468,8 @@ function showTerminal(title, copy) {
   hideConnectionBadge();
   closeSocket();
   clearLoadWatchdog();
+  clearIosWait();
+  playbackErrorReported = false;
   stopCountdownTimer();
   snippetMode = false;
   revealMode = false;
@@ -607,10 +657,19 @@ function unlockAudio() {
     player.unMute();
     player.setVolume(100);
   }
-  void reportTvStatus({ tvConnected: true, tvAudioUnlocked: true });
+  if (isIosDevice) {
+    // The click unlocked this page, but not YouTube's cross-origin iframe.
+    // Wait for a PLAYING event before telling the host the TV is ready.
+    showIosTapTip(true);
+    void reportTvStatus({ tvConnected: true, tvAudioUnlocked: false });
+  } else {
+    void reportTvStatus({ tvConnected: true, tvAudioUnlocked: true });
+  }
 }
 
 els.audioOverlay.addEventListener('click', unlockAudio);
+
+if (isIosDevice && els.audioOverlayIosTip) els.audioOverlayIosTip.hidden = false;
 
 if (!hostToken) {
   showTerminal(

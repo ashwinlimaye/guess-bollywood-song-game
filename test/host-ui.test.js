@@ -117,6 +117,17 @@ test('queue rows keep only a play-next icon and a delete icon', () => {
   assert.match(script, /SELECT_SONG/);
 });
 
+test('iOS browsers get TV-link guidance instead of an unavailable web Cast session', () => {
+  assert.match(script, /isIosDevice = \/iPad\|iPhone\|iPod\/\.test\(navigator\.userAgent\)/);
+  assert.match(script, /navigator\.platform === 'MacIntel' && navigator\.maxTouchPoints > 1/);
+  assert.match(script, /if \(isIosDevice\) return;/);
+  assert.match(script, /if \(castReady && !isIosDevice\) void requestCastSession\(\);/);
+  assert.match(script, /isIosDevice \? 'Get the game on a TV' : 'Cast game to TV'/);
+  assert.match(script, /applyIosGuidance\(\);/);
+  assert.match(html, /id="cast-ios-tip"[^>]*hidden/);
+  assert.match(html, /id="cast-desktop-tip"/);
+});
+
 test('Cast receiver loads the CAF framework and hands the TV session to the existing TV page', () => {
   const receiverHtml = readFileSync(new URL('../public/receiver.html', import.meta.url), 'utf8');
   const receiverJs = readFileSync(new URL('../public/receiver.js', import.meta.url), 'utf8');
