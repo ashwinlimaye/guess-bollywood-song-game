@@ -133,7 +133,7 @@ test('desktop keeps direct Chrome casting and gets manual and no-TV guidance whe
   assert.match(script, /const isSafariDesktop = !isIosDevice/);
   assert.match(script, /function applyDesktopGuidance\(\)/);
   assert.match(script, /AirPlay/);
-  assert.match(script, /function openCastFallback\(message\)/);
+  assert.match(script, /function openCastFallback\(message, options = \{\}\)/);
   assert.match(script, /if \(errorCode === 'CANCEL'\)/);
   assert.match(script, /No cast session started/);
   assert.doesNotMatch(script, /You can use the TV link instead/);
@@ -148,7 +148,7 @@ test('desktop keeps direct Chrome casting and gets manual and no-TV guidance whe
 test('desktop watches for cast devices in-app instead of opening Chrome with no TV', () => {
   assert.match(script, /function castCastState\(\)/);
   assert.match(script, /function updateCastWatch\(\)/);
-  assert.match(script, /function startCastWatch\(\)/);
+  assert.match(script, /function startCastWatch\(options = \{\}\)/);
   assert.match(script, /function stopCastWatch\(\)/);
   assert.match(script, /NO_DEVICES_AVAILABLE/);
   assert.match(script, /CAST_STATE_CHANGED/);
@@ -163,6 +163,22 @@ test('desktop watches for cast devices in-app instead of opening Chrome with no 
   const css = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
   assert.match(css, /@keyframes cast-spin/);
   assert.match(css, /prefers-reduced-motion: reduce/);
+});
+
+test('no-TV search waits briefly before showing options and can be interrupted', () => {
+  assert.match(script, /const CAST_SEARCH_MS = 2500/);
+  assert.match(script, /setTimeout\(finishCastWatch, CAST_SEARCH_MS\)/);
+  assert.match(script, /function syncCastSearching\(\)/);
+  assert.match(script, /function finishCastWatch\(\)/);
+  assert.match(script, /openCastFallback\(CAST_NO_DEVICE_TIP, \{ pending: true \}\)/);
+  assert.match(script, /castWatchPending && castState !==/);
+  assert.match(script, /els\.castShowOptionsBtn\?\.addEventListener\('click', finishCastWatch\)/);
+  assert.match(script, /els\.castOpenHereSearchingBtn\?\.addEventListener\('click'/);
+  assert.match(html, /id="cast-searching"[^>]*hidden/);
+  assert.match(html, /id="cast-options"/);
+  assert.match(html, /id="cast-show-options-btn"/);
+  assert.match(html, /id="cast-open-here-searching-btn"/);
+  assert.ok(html.indexOf('id="cast-searching"') < html.indexOf('id="cast-options"'));
 });
 
 test('Cast receiver loads the CAF framework and hands the TV session to the existing TV page', () => {

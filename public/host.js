@@ -18,6 +18,10 @@ const els = {
   castCopyBtn: document.getElementById('cast-copy-btn'),
   castOpenHereBtn: document.getElementById('cast-open-here-btn'),
   castChromecastBtn: document.getElementById('cast-chromecast-btn'),
+  castSearching: document.getElementById('cast-searching'),
+  castOptions: document.getElementById('cast-options'),
+  castShowOptionsBtn: document.getElementById('cast-show-options-btn'),
+  castOpenHereSearchingBtn: document.getElementById('cast-open-here-searching-btn'),
   castWatchRow: document.getElementById('cast-watch-row'),
   castFallbackNote: document.getElementById('cast-fallback-note'),
   castIosTip: document.getElementById('cast-ios-tip'),
@@ -99,6 +103,9 @@ let castAppId = '';
 let castReady = false;
 let castState = '';
 let castWatchActive = false;
+let castWatchPending = false;
+let castWatchTimer = null;
+const CAST_SEARCH_MS = 2500;
 
 const CAST_JOIN_NAMESPACE = 'urn:x-cast:com.guesssong.game';
 
@@ -151,14 +158,41 @@ function updateCastWatch() {
   if (els.castChromecastBtn) els.castChromecastBtn.hidden = !found;
 }
 
-function startCastWatch() {
+function syncCastSearching() {
+  if (els.castSearching) els.castSearching.hidden = !castWatchPending;
+  if (els.castOptions) els.castOptions.hidden = castWatchPending;
+}
+
+function finishCastWatch() {
+  if (castWatchTimer) {
+    clearTimeout(castWatchTimer);
+    castWatchTimer = null;
+  }
+  if (!castWatchPending) return;
+  castWatchPending = false;
+  syncCastSearching();
+  updateCastWatch();
+}
+
+function startCastWatch(options = {}) {
   if (!castReady || isIosDevice) return;
   castWatchActive = true;
   castState = castCastState();
+  if (castWatchTimer) clearTimeout(castWatchTimer);
+  castWatchTimer = null;
+  castWatchPending = Boolean(options.pending);
+  if (castWatchPending) castWatchTimer = setTimeout(finishCastWatch, CAST_SEARCH_MS);
+  syncCastSearching();
   updateCastWatch();
 }
 
 function stopCastWatch() {
+  if (castWatchTimer) {
+    clearTimeout(castWatchTimer);
+    castWatchTimer = null;
+  }
+  castWatchPending = false;
+  syncCastSearching();
   if (!castWatchActive) return;
   castWatchActive = false;
   updateCastWatch();
@@ -853,6 +887,9 @@ function onCastStateChanged(event) {
   castState = String(event.castState);
   const { CastState } = window.cast?.framework || {};
   if (castState === (CastState?.CONNECTED || 'CONNECTED')) castWatchActive = false;
+  if (castWatchPending && castState !== (CastState?.NO_DEVICES_AVAILABLE || 'NO_DEVICES_AVAILABLE')) {
+    finishCastWatch();
+  }
   updateCastWatch();
 }
 
@@ -862,6 +899,7 @@ function onCastSessionStateChanged(event) {
   if (event.sessionState !== SessionState?.SESSION_STARTED && event.sessionState !== SessionState?.SESSION_RESUMED) {
     return;
   }
+  finishCastWatch();
   castState = CastState?.CONNECTED || 'CONNECTED';
   castWatchActive = false;
   updateCastWatch();
@@ -871,12 +909,12 @@ function onCastSessionStateChanged(event) {
 const CAST_FALLBACK_TIP = 'You can still play: use this computer’s TV display as the shared screen and run the queue from your phone, or cast that tab manually using the steps below.';
 const CAST_NO_DEVICE_TIP = 'Chrome did not detect a TV. This dialog will keep looking — you can wait for one, or use the TV display on this computer as the shared screen and run the queue from your phone.';
 
-function openCastFallback(message) {
+function openCastFallback(message, options = {}) {
   if (els.castFallbackNote) {
     els.castFallbackNote.textContent = message;
     els.castFallbackNote.hidden = false;
   }
-  startCastWatch();
+  startCastWatch(options);
   openCastDialog();
 }
 
@@ -919,7 +957,7 @@ function handleCastClick() {
     if (castState === (CastState?.NO_DEVICES_AVAILABLE || 'NO_DEVICES_AVAILABLE')) {
       // Do not open Chrome's Cast UI when it has no devices: on macOS it can
       // surface as the media-controls bubble. Keep the choice in our dialog.
-      openCastFallback(CAST_NO_DEVICE_TIP);
+      openCastFallback(CAST_NO_DEVICE_TIP, { pending: true });
       return;
     }
     void requestCastSession();
@@ -1096,6 +1134,11 @@ els.castCopyBtn?.addEventListener('click', async () => {
 els.castChromecastBtn?.addEventListener('click', () => {
   stopCastWatch();
   void requestCastSession();
+});
+els.castShowOptionsBtn?.addEventListener('click', finishCastWatch);
+els.castOpenHereSearchingBtn?.addEventListener('click', () => {
+  closeCastDialog();
+  openTvWindow();
 });
 els.castOpenHereBtn?.addEventListener('click', () => {
   closeCastDialog();
