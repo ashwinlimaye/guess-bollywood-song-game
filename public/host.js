@@ -1055,11 +1055,11 @@ els.searchForm.addEventListener('submit', async (event) => {
 
       const addButton = document.createElement('button');
       addButton.type = 'button';
-      addButton.className = 'btn btn-sm btn-primary';
-      addButton.textContent = '+ Add';
+      addButton.className = 'btn btn-sm btn-primary search-add-btn';
+      addButton.textContent = '+';
+      addButton.setAttribute('aria-label', `Add ${typeof item.title === 'string' ? item.title : 'this video'}`);
       addButton.addEventListener('click', async () => {
         addButton.disabled = true;
-        addButton.textContent = 'Adding…';
         try {
           await sendCommand({
             type: 'ADD_SONG',
@@ -1067,11 +1067,15 @@ els.searchForm.addEventListener('submit', async (event) => {
             startSeconds: Number(els.startSecInput.value) || 0,
             customTitle: item.title,
           });
-          addButton.textContent = 'Added ✓';
+          // Adding a song returns the user to the search bar with a clean slate.
+          els.searchResults.replaceChildren();
+          els.searchResults.style.display = 'none';
+          els.searchInput.value = '';
+          els.searchBtn.textContent = 'Search';
           showAddSuccess(`Added “${item.title}” to the queue.`);
         } catch (error) {
           addButton.disabled = false;
-          addButton.textContent = '+ Add';
+          addButton.textContent = '+';
           if (!terminal) showAddError(error.message);
         }
       });
@@ -1087,7 +1091,7 @@ els.searchForm.addEventListener('submit', async (event) => {
     els.searchResults.appendChild(message);
   } finally {
     els.searchBtn.disabled = terminal;
-    els.searchBtn.textContent = 'Search YT';
+    els.searchBtn.textContent = 'Search';
   }
 });
 
@@ -1140,13 +1144,23 @@ window.addEventListener('online', () => {
 });
 
 let lastScrollY = window.scrollY;
+let chromeAnchorY = window.scrollY;
 
 const updateChromeOnScroll = () => {
   const y = window.scrollY;
   els.hostHeader?.classList.toggle('is-scrolled', y > 24);
-  // Hide the chrome while scrolling down to reclaim space; reveal on scroll up.
-  const hideChrome = y > 120 && y > lastScrollY;
-  document.body.classList.toggle('chrome-hidden', hideChrome);
+
+  // Hide only after a deliberate down-scroll; reveal on the smallest up-scroll.
+  const isHidden = document.body.classList.contains('chrome-hidden');
+  if (isHidden) {
+    if (y < 60 || y < lastScrollY - 10) {
+      document.body.classList.remove('chrome-hidden');
+      chromeAnchorY = y;
+    }
+  } else if (y > 200 && y - chromeAnchorY > 90 && y > lastScrollY) {
+    document.body.classList.add('chrome-hidden');
+  }
+
   lastScrollY = y;
 };
 window.addEventListener('scroll', updateChromeOnScroll, { passive: true });

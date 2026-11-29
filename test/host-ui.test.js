@@ -79,6 +79,24 @@ test('host header has four icon actions and the play stage shows up next', () =>
   assert.match(html, /class="advanced-add"/);
 });
 
+test('search results use compact add buttons and reset after adding', () => {
+  assert.match(html, /class="add-shortcuts"/);
+  assert.match(html, /<summary>Quick start<\/summary>/);
+  assert.match(html, /<summary>Add by link<\/summary>/);
+  assert.match(script, /search-add-btn/);
+  assert.match(script, /els\.searchResults\.style\.display = 'none'/);
+  assert.match(script, /els\.searchInput\.value = ''/);
+});
+
+test('chrome hides after a deliberate down-scroll and returns on a small up-scroll', () => {
+  for (const file of ['host.js', 'home.js']) {
+    const source = readFileSync(new URL(`../public/${file}`, import.meta.url), 'utf8');
+    assert.match(source, /chromeAnchorY/);
+    assert.match(source, /chrome-hidden/);
+    assert.match(source, /lastScrollY - 10/);
+  }
+});
+
 test('queue rows keep only a play-next icon and a delete icon', () => {
   assert.doesNotMatch(script, /type: 'MOVE_SONG'/);
   assert.match(script, /queue-next/);

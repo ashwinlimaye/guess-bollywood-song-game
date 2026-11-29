@@ -54,9 +54,18 @@ void findLiveGame().then((game) => {
 });
 
 let lastScrollY = window.scrollY;
+let chromeAnchorY = window.scrollY;
 window.addEventListener('scroll', () => {
   const y = window.scrollY;
-  document.body.classList.toggle('chrome-hidden', y > 120 && y > lastScrollY);
+  const isHidden = document.body.classList.contains('chrome-hidden');
+  if (isHidden) {
+    if (y < 60 || y < lastScrollY - 10) {
+      document.body.classList.remove('chrome-hidden');
+      chromeAnchorY = y;
+    }
+  } else if (y > 200 && y - chromeAnchorY > 90 && y > lastScrollY) {
+    document.body.classList.add('chrome-hidden');
+  }
   document.querySelector('.host-header')?.classList.toggle('is-scrolled', y > 24);
   lastScrollY = y;
 }, { passive: true });
