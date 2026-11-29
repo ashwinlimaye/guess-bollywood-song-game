@@ -51,7 +51,7 @@ The required **Test** job in `.github/workflows/ci.yml` runs `npm ci`, `npm test
 3. Explain the problem, the approach, and how you tested it.
 4. Make sure the required **Test** check passes and resolve any review conversations.
 
-Direct pushes to `main` are not accepted. Merging deploys the app, so pull requests must pass the required checks before they land. You do not need Cloudflare credentials to contribute.
+Direct pushes to `main` are not accepted. Pull requests must pass the required **Test** check and have resolved conversations before they land. You do not need Cloudflare credentials to contribute.
 
 ## YouTube changes
 
@@ -63,4 +63,4 @@ Do not commit real personal queue data, guest names, private party links, API to
 
 ## Deployment
 
-Maintainers deploy `main` through `.github/workflows/deploy.yml` using repository secrets. Contributors do not need Cloudflare credentials. See the README for one-time account and secret setup.
+Publishing is a maintainer-only step. `.github/workflows/deploy.yml` deploys `main` when enabled, using repository secrets; it is currently disabled, so maintainers also publish with `npm run deploy` after local Wrangler login. Contributors do not need Cloudflare credentials. See the README for one-time account and secret setup.

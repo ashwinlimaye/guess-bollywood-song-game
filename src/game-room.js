@@ -206,7 +206,7 @@ export class GameRoom extends DurableObject {
       const now = Date.now();
       this.room = {
         code,
-        name: cleanText(body.name, 60, 'Bollywood Song Game'),
+        name: cleanText(body.name, 60, 'Guess Song Game'),
         hostHash,
         createdAt: now,
         lastActivity: now,
