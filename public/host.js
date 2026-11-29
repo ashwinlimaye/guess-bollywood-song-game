@@ -1144,21 +1144,51 @@ window.addEventListener('online', () => {
 });
 
 let lastScrollY = window.scrollY;
-let chromeAnchorY = window.scrollY;
+let addAnchorY = window.scrollY;
+let headerPeekTimer = 0;
+
+const syncChromeOffsets = () => {
+  const root = document.documentElement;
+  if (els.hostHeader) root.style.setProperty('--header-h', `${els.hostHeader.offsetHeight}px`);
+  const tabs = document.querySelector('.host-tabs-shell');
+  if (tabs) root.style.setProperty('--tabs-h', `${tabs.offsetHeight}px`);
+};
+syncChromeOffsets();
+window.addEventListener('resize', syncChromeOffsets, { passive: true });
+
+const hideHeader = () => {
+  document.body.classList.add('header-hidden');
+  window.clearTimeout(headerPeekTimer);
+  headerPeekTimer = 0;
+};
 
 const updateChromeOnScroll = () => {
   const y = window.scrollY;
   els.hostHeader?.classList.toggle('is-scrolled', y > 24);
 
-  // Hide only after a deliberate down-scroll; reveal on the smallest up-scroll.
-  const isHidden = document.body.classList.contains('chrome-hidden');
-  if (isHidden) {
-    if (y < 60 || y < lastScrollY - 10) {
-      document.body.classList.remove('chrome-hidden');
-      chromeAnchorY = y;
-    }
-  } else if (y > 200 && y - chromeAnchorY > 90 && y > lastScrollY) {
+  // Once scrolled, the header stays away. Pulling the page down (an upward
+  // scroll) summons it briefly; scrolling down puts it away immediately.
+  if (y <= 40) {
+    window.clearTimeout(headerPeekTimer);
+    headerPeekTimer = 0;
+    document.body.classList.remove('header-hidden');
+  } else if (y < lastScrollY - 10) {
+    document.body.classList.remove('header-hidden');
+    window.clearTimeout(headerPeekTimer);
+    headerPeekTimer = window.setTimeout(() => {
+      headerPeekTimer = 0;
+      if (window.scrollY > 40) hideHeader();
+    }, 3000);
+  } else if (y > lastScrollY || !headerPeekTimer) {
+    hideHeader();
+  }
+
+  // The add panel still collapses only after a deliberate down-scroll.
+  if (y > 200 && y - addAnchorY > 90 && y > lastScrollY) {
     document.body.classList.add('chrome-hidden');
+  } else if (y < 60 || y < lastScrollY - 10) {
+    document.body.classList.remove('chrome-hidden');
+    addAnchorY = y;
   }
 
   lastScrollY = y;

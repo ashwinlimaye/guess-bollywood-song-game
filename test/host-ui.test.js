@@ -88,13 +88,17 @@ test('search results use compact add buttons and reset after adding', () => {
   assert.match(script, /els\.searchInput\.value = ''/);
 });
 
-test('chrome hides after a deliberate down-scroll and returns on a small up-scroll', () => {
+test('header stays hidden while scrolled and peeks for three seconds on a pull-down', () => {
+  const css = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
   for (const file of ['host.js', 'home.js']) {
     const source = readFileSync(new URL(`../public/${file}`, import.meta.url), 'utf8');
-    assert.match(source, /chromeAnchorY/);
-    assert.match(source, /chrome-hidden/);
+    assert.match(source, /header-hidden/);
     assert.match(source, /lastScrollY - 10/);
+    assert.match(source, /}, 3000\)/);
   }
+  assert.match(css, /body\.header-hidden \.host-tabs-shell \{[\s\S]*?top: 0/);
+  assert.doesNotMatch(css, /\.chrome-hidden \.host-tabs-shell/);
+  assert.match(script, /addAnchorY/);
 });
 
 test('queue rows keep only a play-next icon and a delete icon', () => {
