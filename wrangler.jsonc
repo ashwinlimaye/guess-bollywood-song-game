@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "guess-bollywood-song-game",
+  "name": "guess-song-game",
   "main": "src/index.js",
   "compatibility_date": "2026-11-29",
   "workers_dev": true,

@@ -1,6 +1,6 @@
-# Guess Bollywood Song Game
+# Guess Song Game
 
-**Try it live:** [guess-bollywood-song-game.widgetlabs.workers.dev](https://guess-bollywood-song-game.widgetlabs.workers.dev)
+**Try it live:** [guess-song-game.widgetlabs.workers.dev](https://guess-song-game.widgetlabs.workers.dev)
 
 A party game for guessing Bollywood songs from short YouTube clips. One person hosts, a shared screen plays the clips, and guests submit songs from their phones. Rooms are temporary and isolated, and players do not need accounts.
 
@@ -73,13 +73,13 @@ Merges to `main` deploy through `.github/workflows/deploy.yml` using the project
    Never commit either value.
 4. Merge a pull request to `main` and watch the **Actions** tab. The live app is:
 
-   [guess-bollywood-song-game.widgetlabs.workers.dev](https://guess-bollywood-song-game.widgetlabs.workers.dev)
+   [guess-song-game.widgetlabs.workers.dev](https://guess-song-game.widgetlabs.workers.dev)
 
 For a manual deploy, authenticate with `npx wrangler login` and run `npm run deploy`.
 
 ### Forks
 
-Worker names are unique within a Cloudflare account. If `guess-bollywood-song-game` is taken, change `"name"` in `wrangler.jsonc`. This changes the `workers.dev` URL and creates a separate Worker with empty game data; existing rooms are not migrated.
+Worker names are unique within a Cloudflare account. If `guess-song-game` is taken, change `"name"` in `wrangler.jsonc`. This changes the `workers.dev` URL and creates a separate Worker with empty game data; existing rooms are not migrated.
 
 ## Quotas and caveats
 
@@ -90,7 +90,7 @@ Worker names are unique within a Cloudflare account. If `guess-bollywood-song-ga
 
 ## Contributing
 
-Bug reports and feature requests are welcome through [GitHub Issues](https://github.com/ashwinlimaye/guess-bollywood-song-game/issues); search existing issues first. For code, fork the repository, create a focused feature branch, and open a pull request against `main`. Add tests, run `npm test` and `npm run check`, and never include real party data, private host links, or secrets. Direct pushes to `main` are not accepted.
+Bug reports and feature requests are welcome through [GitHub Issues](https://github.com/ashwinlimaye/guess-song-game/issues); search existing issues first. For code, fork the repository, create a focused feature branch, and open a pull request against `main`. Add tests, run `npm test` and `npm run check`, and never include real party data, private host links, or secrets. Direct pushes to `main` are not accepted.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and pull request details.
 

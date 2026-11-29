@@ -636,7 +636,7 @@ async function shareGuestLink(button) {
   if (navigator.share) {
     try {
       await navigator.share({
-        title: latestState?.name || 'Guess Bollywood Song Game',
+        title: latestState?.name || 'Guess Song Game',
         text: `Join room ${roomCode} and add a song to the party queue.`,
         url: guestUrl,
       });
