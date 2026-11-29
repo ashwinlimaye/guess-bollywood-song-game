@@ -17,6 +17,8 @@ const els = {
   castShareBtn: document.getElementById('cast-share-btn'),
   castCopyBtn: document.getElementById('cast-copy-btn'),
   castOpenHereBtn: document.getElementById('cast-open-here-btn'),
+  castIosTip: document.getElementById('cast-ios-tip'),
+  castDesktopTip: document.getElementById('cast-desktop-tip'),
   tvLinkBtn: document.getElementById('tv-link-btn'),
   emptyQueueHint: document.getElementById('empty-queue-hint'),
   hintAddSongsBtn: document.getElementById('hint-add-songs-btn'),
@@ -93,6 +95,21 @@ let castAppId = '';
 let castReady = false;
 
 const CAST_JOIN_NAMESPACE = 'urn:x-cast:com.guesssong.game';
+
+// Every iOS browser is WebKit-based, and Google does not publish a Cast Web
+// Sender SDK for iOS. iPadOS may report a desktop Mac user agent, so include
+// the touch-point check. On iOS the header button always opens the TV link/QR
+// sheet instead of trying to start a Cast session that cannot work.
+const isIosDevice = /iPad|iPhone|iPod/.test(navigator.userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+function applyIosGuidance() {
+  if (!isIosDevice) return;
+  els.castTvBtn?.setAttribute('aria-label', 'Get the game on a TV');
+  els.castTvBtn?.setAttribute('title', 'Get the game on a TV');
+  if (els.castIosTip) els.castIosTip.hidden = false;
+  if (els.castDesktopTip) els.castDesktopTip.hidden = true;
+}
 
 function tabPanelFor(tab) {
   return document.getElementById(tab.getAttribute('aria-controls'));
@@ -525,7 +542,9 @@ function renderState(state) {
   els.castTvBtn?.classList.toggle('is-ready', Boolean(state.tvConnected && state.tvAudioUnlocked));
   els.castTvBtn?.setAttribute(
     'aria-label',
-    state.tvConnected ? 'TV connected — open TV setup' : 'Cast game to TV'
+    state.tvConnected
+      ? 'TV connected — open TV setup'
+      : isIosDevice ? 'Get the game on a TV' : 'Cast game to TV'
   );
 
   if (state.tvError) {
@@ -718,6 +737,9 @@ function openTvWindow() {
 }
 
 async function initCast() {
+  applyIosGuidance();
+  if (isIosDevice) return;
+
   try {
     const response = await fetch('/api/config', { cache: 'no-store' });
     if (!response.ok) return;
@@ -793,7 +815,7 @@ async function requestCastSession() {
 }
 
 function handleCastClick() {
-  if (castReady) void requestCastSession();
+  if (castReady && !isIosDevice) void requestCastSession();
   else openCastDialog();
 }
 
