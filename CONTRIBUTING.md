@@ -1,10 +1,10 @@
 # Contributing
 
-Thanks for helping improve Guess Bollywood Song Game. Try the [live app](https://guess-bollywood-song-game.ashwin-e69.workers.dev) before you start.
+Thanks for helping improve Guess Song Game. Try the [live app](https://guess-song-game.widgetlabs.workers.dev) before you start.
 
 ## Feature requests and bug reports
 
-Search [existing issues](https://github.com/ashwinlimaye/guess-bollywood-song-game/issues) first, then open a GitHub Issue if you need a new one. Describe the problem or use case, what you expected, and anything useful for reproducing a bug.
+Search [existing issues](https://github.com/ashwinlimaye/guess-song-game/issues) first, then open a GitHub Issue if you need a new one. Describe the problem or use case, what you expected, and anything useful for reproducing a bug.
 
 Never include private host resume links, API tokens, secrets, real guest names, or real party queues in an issue, screenshot, or pull request. Redact them first. For security-sensitive reports, do not open a public issue with exploit details.
 
@@ -16,8 +16,8 @@ Requires Node.js 22 or newer.
 2. Clone your fork and create a feature branch:
 
    ```bash
-   git clone https://github.com/<your-username>/guess-bollywood-song-game.git
-   cd guess-bollywood-song-game
+   git clone https://github.com/<your-username>/guess-song-game.git
+   cd guess-song-game
    git switch -c feature/short-description
    ```
 

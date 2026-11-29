@@ -178,8 +178,8 @@ async function loadRoom() {
     const response = await fetch(`${API}/public`, { cache: 'no-store' });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'Game not found.');
-    document.getElementById('guest-game-title').textContent = data.name || 'Guess Bollywood Song Game';
-    document.title = `${data.name || 'Guess Bollywood Song Game'} — Add Songs`;
+    document.getElementById('guest-game-title').textContent = data.name || 'Guess Song Game';
+    document.title = `${data.name || 'Guess Song Game'} — Add Songs`;
   } catch (error) {
     const box = document.getElementById('room-error');
     box.textContent = `${error.message} Ask the host for a current guest link.`;
