@@ -121,7 +121,7 @@ test('iOS browsers get TV-link guidance instead of an unavailable web Cast sessi
   assert.match(script, /isIosDevice = \/iPad\|iPhone\|iPod\/\.test\(navigator\.userAgent\)/);
   assert.match(script, /navigator\.platform === 'MacIntel' && navigator\.maxTouchPoints > 1/);
   assert.match(script, /if \(isIosDevice\) return;/);
-  assert.match(script, /if \(castReady && !isIosDevice\) void requestCastSession\(\);/);
+  assert.match(script, /if \(castReady && !isIosDevice\) \{/);
   assert.match(script, /isIosDevice \? 'Get the game on a TV' : 'Cast game to TV'/);
   assert.match(script, /applyIosGuidance\(\);/);
   assert.match(html, /id="cast-ios-tip"[^>]*hidden/);
@@ -129,7 +129,7 @@ test('iOS browsers get TV-link guidance instead of an unavailable web Cast sessi
 });
 
 test('desktop keeps direct Chrome casting and gets manual and no-TV guidance when it is needed', () => {
-  assert.match(script, /if \(castReady && !isIosDevice\) void requestCastSession\(\);/);
+  assert.match(script, /if \(castReady && !isIosDevice\) \{/);
   assert.match(script, /const isSafariDesktop = !isIosDevice/);
   assert.match(script, /function applyDesktopGuidance\(\)/);
   assert.match(script, /AirPlay/);
@@ -143,6 +143,26 @@ test('desktop keeps direct Chrome casting and gets manual and no-TV guidance whe
   assert.match(html, /Open TV display in a new tab/);
   assert.match(html, /private host link on your phone to control the queue/);
   assert.match(html, /cast\/AirPlay that tab/);
+});
+
+test('desktop watches for cast devices in-app instead of opening Chrome with no TV', () => {
+  assert.match(script, /function castCastState\(\)/);
+  assert.match(script, /function updateCastWatch\(\)/);
+  assert.match(script, /function startCastWatch\(\)/);
+  assert.match(script, /function stopCastWatch\(\)/);
+  assert.match(script, /NO_DEVICES_AVAILABLE/);
+  assert.match(script, /CAST_STATE_CHANGED/);
+  assert.match(script, /function onCastStateChanged\(event\)/);
+  assert.match(script, /Chrome did not detect a TV/);
+  assert.match(script, /els\.castChromecastBtn\?\.addEventListener\('click'/);
+  assert.match(script, /els\.castShareBtn\?\.addEventListener\('click'/);
+  assert.match(html, /id="cast-watch-row"[^>]*hidden/);
+  assert.match(html, /id="cast-chromecast-btn"[^>]*hidden/);
+  assert.match(html, /Looking for a TV to cast to/);
+
+  const css = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
+  assert.match(css, /@keyframes cast-spin/);
+  assert.match(css, /prefers-reduced-motion: reduce/);
 });
 
 test('Cast receiver loads the CAF framework and hands the TV session to the existing TV page', () => {
