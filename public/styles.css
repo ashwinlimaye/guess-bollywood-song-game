@@ -11,6 +11,8 @@
   --warning: #ffb020;
   --danger: #ff4d6d;
   --radius: 14px;
+  --header-h: 62px;
+  --tabs-h: 44px;
 }
 
 * {
@@ -212,6 +214,14 @@ select {
   background: rgba(11, 13, 23, 0.94);
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(12px);
+  position: sticky;
+  top: var(--header-h);
+  z-index: 19;
+}
+
+/* Tabs never leave the top of the viewport, even while the header is away. */
+body.header-hidden .host-tabs-shell {
+  top: 0;
 }
 
 .host-tabs {
@@ -616,32 +626,33 @@ select {
 
 .sticky-add {
   position: sticky;
-  top: 120px;
+  top: calc(var(--header-h) + var(--tabs-h) + 8px);
   z-index: 18;
 }
 
-.chrome-hidden .host-header,
-.chrome-hidden .host-tabs-shell,
-.chrome-hidden .sticky-add {
+body.header-hidden .sticky-add {
+  top: calc(var(--tabs-h) + 8px);
+}
+
+/* The header stays out of view once scrolled. A pull-down briefly reveals it. */
+.header-hidden .host-header {
   opacity: 0;
   pointer-events: none;
   transform: translateY(-100%);
 }
 
-.host-header,
-.host-tabs-shell,
-.sticky-add {
-  transition: transform 0.18s ease, opacity 0.18s ease;
-}
-
 .chrome-hidden .sticky-add {
   position: static;
-  transform: none;
   height: 0;
   padding: 0;
   margin: 0;
   overflow: hidden;
   border: 0;
+}
+
+.host-header,
+.sticky-add {
+  transition: transform 0.18s ease, opacity 0.18s ease;
 }
 
 .dense-queue .queue-item {
@@ -1827,13 +1838,11 @@ select {
   }
 
   .host-tabs-shell {
-    position: sticky;
-    top: calc(62px + env(safe-area-inset-top));
-    z-index: 19;
+    top: var(--header-h);
   }
 
   .sticky-add {
-    top: calc(100px + env(safe-area-inset-top));
+    top: calc(var(--header-h) + var(--tabs-h) + 6px);
   }
 
   .hero-add-card .panel-meta,
