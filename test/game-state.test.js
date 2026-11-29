@@ -26,6 +26,7 @@ function fillQueue(state, count) {
 test('createGameState starts with a safe idle state', () => {
   const state = createGameState();
   assert.deepEqual(state.queue, []);
+  assert.deepEqual(state.played, []);
   assert.equal(state.currentIndex, -1);
   assert.equal(state.durationSeconds, 8);
   assert.equal(state.phase, 'IDLE');
@@ -129,6 +130,36 @@ test('removing and moving songs keeps the current index valid', () => {
   assert.equal(state.queue.length, 0);
   assert.equal(state.currentIndex, -1);
   assert.equal(state.phase, 'IDLE');
+});
+
+test('NEXT moves a finished song into played history and does not wrap around', () => {
+  const state = createGameState();
+  assert.deepEqual(state.played, []);
+  applyCommand(state, { type: 'ADD_PLAYLIST', songs: songs(3) });
+
+  applyCommand(state, { type: 'NEXT' });
+  assert.deepEqual(state.queue.map((song) => song.id), ['song-1', 'song-2']);
+  assert.deepEqual(state.played.map((song) => song.id), ['song-0']);
+  assert.equal(state.currentIndex, 0);
+
+  applyCommand(state, { type: 'NEXT' });
+  applyCommand(state, { type: 'NEXT' });
+  assert.deepEqual(state.queue, []);
+  assert.equal(state.currentIndex, -1);
+  assert.deepEqual(state.played.map((song) => song.id), ['song-0', 'song-1', 'song-2']);
+
+  applyCommand(state, { type: 'NEXT' });
+  assert.equal(state.played.length, 3);
+});
+
+test('CLEAR_QUEUE also forgets played songs', () => {
+  const state = createGameState();
+  applyCommand(state, { type: 'ADD_PLAYLIST', songs: songs(2) });
+  applyCommand(state, { type: 'NEXT' });
+  assert.equal(state.played.length, 1);
+  applyCommand(state, { type: 'CLEAR_QUEUE' });
+  assert.deepEqual(state.queue, []);
+  assert.deepEqual(state.played, []);
 });
 
 test('playback commands require a selected song and advance the action nonce', () => {

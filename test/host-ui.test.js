@@ -101,6 +101,16 @@ test('header stays hidden while scrolled and peeks for three seconds on a pull-d
   assert.match(script, /addAnchorY/);
 });
 
+test('playlist shows a collapsed played card before the current song and the rest', () => {
+  assert.match(html, /id="played-card" class="played-card"/);
+  assert.match(html, /id="played-summary"/);
+  assert.match(html, /id="played-list"/);
+  assert.ok(html.indexOf('played-card') < html.indexOf('id="queue-list"'));
+  assert.match(script, /renderPlayed\(played\)/);
+  assert.match(script, /songs played/);
+  assert.match(script, /ordered\.push\(queue\[currentIndex\]\)/);
+});
+
 test('queue rows keep only a play-next icon and a delete icon', () => {
   assert.doesNotMatch(script, /type: 'MOVE_SONG'/);
   assert.match(script, /queue-next/);
