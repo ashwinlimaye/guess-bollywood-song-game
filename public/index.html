@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Host a Bollywood song-guessing party with friends, a shared TV, and secret song submissions." />
+  <title>Guess Bollywood Song Game</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="host-body">
+  <header class="host-header">
+    <div class="brand">
+      <div class="brand-icon">♪</div>
+      <div>
+        <h1>Guess Bollywood Song Game</h1>
+        <p>No accounts. No local server. Just add songs and play.</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="home-grid">
+    <section class="panel hero-panel">
+      <div class="eyebrow">A party game for your living room</div>
+      <h2>How well do your friends know Bollywood?</h2>
+      <p class="hero-copy">
+        Play the first few seconds of a hidden YouTube song on your TV, let everyone shout their guesses,
+        then reveal the answer. Friends can secretly contribute songs from their phones.
+      </p>
+      <ol class="how-it-works">
+        <li><strong>Create a room</strong> and open its TV display.</li>
+        <li><strong>Add a starter queue</strong>, individual videos, or a YouTube playlist.</li>
+        <li><strong>Share the guest link</strong> so friends can add their own picks.</li>
+      </ol>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Start a new game</h2>
+      <form id="create-game-form" class="add-form">
+        <label class="field-label">
+          Game name (optional)
+          <input id="game-name-input" class="input" type="text" maxlength="60" placeholder="e.g. Friday Bollywood Night" />
+        </label>
+        <button id="create-game-btn" class="btn btn-primary btn-large" type="submit">Create Game →</button>
+        <div id="create-error" class="error-box" style="display: none;"></div>
+      </form>
+      <p class="fine-print">Rooms are deleted after one hour of inactivity. Anyone with the guest link can submit songs.</p>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Resume as host</h2>
+      <p class="muted-copy">Paste the private host resume link you saved when creating a game.</p>
+      <form id="resume-game-form" class="add-form">
+        <input id="resume-url-input" class="input" type="url" placeholder="https://…/control/ABC123#hostKey=…" required />
+        <button class="btn" type="submit">Resume Game</button>
+        <div id="resume-error" class="error-box" style="display: none;"></div>
+      </form>
+      <p class="fine-print">The resume link grants full host access. Share the guest link with friends, never this private link.</p>
+    </section>
+
+    <section id="recent-games-panel" class="panel" style="display: none;">
+      <h2 class="panel-title">Recent games on this device</h2>
+      <div id="recent-games" class="recent-games"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">YouTube playback is provided by YouTube. Song and video rights remain with their respective owners.</footer>
+  <script type="module" src="/home.js"></script>
+</body>
+</html>

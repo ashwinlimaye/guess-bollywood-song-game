@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Host Controller — Guess Bollywood Song Game</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="host-body">
+  <header class="host-header">
+    <div class="brand">
+      <div class="brand-icon">♪</div>
+      <div>
+        <h1 id="game-title">Guess Bollywood Song Game</h1>
+        <p>Host Controller · Room <strong id="room-code">------</strong></p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div id="tv-status-pill" class="status-pill">
+        <span class="status-dot"></span>
+        <span id="tv-status-text">TV Not Connected</span>
+      </div>
+      <a class="btn btn-sm" href="/">New Game</a>
+      <button id="open-tv-btn" class="btn btn-primary">Open TV Display ↗</button>
+    </div>
+  </header>
+
+  <main class="host-grid">
+    <section class="panel">
+      <h2 class="panel-title">
+        <span>Live Game Stage</span>
+        <span id="queue-counter" class="panel-meta">0 songs</span>
+      </h2>
+      <div id="host-access-error" class="error-box" style="display: none;"></div>
+      <div id="command-error" class="error-box" style="display: none;"></div>
+      <div id="tv-error-box" class="error-box" style="display: none;"></div>
+
+      <div class="now-playing-card">
+        <img id="current-thumb" class="now-playing-thumb" alt="" style="display: none;" />
+        <div class="now-playing-meta">
+          <div id="current-title" class="song-title">No song selected</div>
+          <div id="current-sub" class="song-sub">Add a starter playlist or YouTube link to start</div>
+        </div>
+      </div>
+
+      <div class="phase-banner">
+        <div>
+          <div class="section-label">TV Screen State</div>
+          <div id="phase-badge" class="phase-badge">IDLE</div>
+        </div>
+        <div id="phase-timer" class="phase-timer">8s</div>
+      </div>
+
+      <div class="controls-grid">
+        <button id="btn-play" class="btn btn-primary">▶ Play Snippet</button>
+        <button id="btn-play-again" class="btn">↺ Play Again</button>
+        <button id="btn-reveal" class="btn btn-accent">★ Reveal Song</button>
+        <button id="btn-stop" class="btn btn-danger">⏹ Stop</button>
+        <button id="btn-next" class="btn" style="grid-column: span 2;">⏭ Next Song</button>
+      </div>
+
+      <div class="duration-box">
+        <div class="duration-header">
+          <span>Snippet Length (<strong>n</strong> seconds)</span>
+          <strong id="duration-label">8 seconds</strong>
+        </div>
+        <input id="duration-slider" type="range" min="3" max="30" value="8" />
+        <div class="duration-presets">
+          <button class="btn btn-sm preset-btn" data-sec="5">5s</button>
+          <button class="btn btn-sm preset-btn" data-sec="7">7s</button>
+          <button class="btn btn-sm preset-btn" data-sec="10">10s</button>
+          <button class="btn btn-sm preset-btn" data-sec="15">15s</button>
+        </div>
+        <label class="check-label">
+          <input id="reveal-video-toggle" type="checkbox" checked />
+          <span>Show YouTube video on TV when revealing (uncheck for audio + title only)</span>
+        </label>
+      </div>
+
+      <div class="cast-guide">
+        <strong>Invite friends</strong><br />
+        <div class="share-row">
+          <img id="guest-qr" class="share-qr" alt="Guest QR Code" />
+          <div class="share-details">
+            <div>Room code: <strong id="guest-room-code">------</strong></div>
+            <div id="guest-url-text" class="share-url">Loading…</div>
+            <button id="copy-guest-url-btn" class="btn btn-sm" type="button">Copy Guest Link</button>
+          </div>
+        </div>
+        <label class="check-label">
+          <input id="show-guest-qr-toggle" type="checkbox" />
+          <span>Show guest QR code on TV screen (bottom-left)</span>
+        </label>
+      </div>
+
+      <div class="cast-guide">
+        <strong>Your private host access</strong><br />
+        <p class="muted-copy">Bookmark or save the resume link to regain host control on this or another device. Never share it with guests.</p>
+        <button id="copy-host-link-btn" class="btn btn-sm" type="button">Copy Private Host Resume Link</button>
+        <p class="fine-print">This room is deleted after one hour without a host command, TV update, or guest submission.</p>
+      </div>
+
+      <div class="cast-guide">
+        <strong>How to cast to Chromecast TV:</strong><br />
+        1. Click <strong>Open TV Display ↗</strong> above.<br />
+        2. Click inside the TV tab once to unlock audio.<br />
+        3. In Chrome, choose <strong>⋮ → Cast, save, and share → Cast…</strong>, select <strong>Cast tab</strong>, then your Chromecast.<br />
+        4. Return here to run the game.
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">
+        <span>Song Queue</span>
+        <button id="btn-clear-queue" class="btn btn-sm btn-danger">Clear</button>
+      </h2>
+
+      <div class="starter-box">
+        <label class="field-label" for="starter-playlist-select">Quick start with a packaged playlist</label>
+        <div class="input-row">
+          <select id="starter-playlist-select" class="input"><option>Loading playlists…</option></select>
+          <button id="btn-load-starter" class="btn btn-primary" type="button">+ Add</button>
+        </div>
+        <div id="starter-description" class="fine-print"></div>
+        <div id="starter-status" class="fine-print" role="status" aria-live="polite"></div>
+      </div>
+
+      <form id="yt-search-form" class="add-form">
+        <div class="input-row">
+          <input id="yt-search-input" class="input" type="text" maxlength="120" placeholder="Search YouTube for a song or artist…" required />
+          <button id="yt-search-btn" type="submit" class="btn btn-accent fixed-button">Search YT</button>
+        </div>
+        <div id="search-results" class="search-results"></div>
+      </form>
+
+      <div class="or-divider">— or paste a YouTube video or playlist —</div>
+
+      <form id="add-song-form" class="add-form">
+        <div class="input-row">
+          <input id="yt-url-input" class="input" type="text" maxlength="2048" placeholder="YouTube video link or playlist link (up to 25 songs)" required />
+          <input id="start-sec-input" class="input input-small" type="number" min="0" max="86400" step="1" value="0" title="Start offset in seconds" placeholder="Start (s)" />
+        </div>
+        <div class="input-row">
+          <input id="custom-title-input" class="input" type="text" maxlength="200" placeholder="Optional custom title for a single video" />
+          <button type="submit" class="btn btn-primary fixed-button">Add to Queue</button>
+        </div>
+        <div class="fine-print">A playlist adds its first 25 playable videos. The same start offset is applied to each imported song.</div>
+        <div id="add-error" class="error-box" style="display: none;"></div>
+        <div id="add-success" class="success-box" style="display: none;"></div>
+      </form>
+
+      <div id="queue-list" class="queue-list"></div>
+    </section>
+  </main>
+
+  <script type="module" src="/host.js"></script>
+</body>
+</html>

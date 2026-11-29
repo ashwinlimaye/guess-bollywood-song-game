@@ -1,0 +1,19 @@
+{
+  "name": "guess-bollywood-song-game",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A multiplayer Bollywood song-guessing party game built for Cloudflare Workers and Durable Objects.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test",
+    "check": "node --check src/index.js && node --check src/game-room.js && node --check public/host.js && node --check public/guest.js && node --check public/tv.js && wrangler deploy --dry-run"
+  },
+  "devDependencies": {
+    "wrangler": "^4.54.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

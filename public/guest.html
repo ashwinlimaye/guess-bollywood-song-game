@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add a Song — Guess Bollywood Song Game</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="host-body">
+  <header class="host-header">
+    <div class="brand">
+      <div class="brand-icon">♪</div>
+      <div>
+        <h1 id="guest-game-title">Guess Bollywood Song Game</h1>
+        <p>Guest Song Submission · Room <span id="guest-room-code">------</span></p>
+      </div>
+    </div>
+  </header>
+
+  <main class="guest-main">
+    <section class="panel">
+      <h2 class="panel-title">Add to the Party Queue</h2>
+      <p class="muted-copy">Search YouTube or paste a video/playlist below. Playlists add up to 25 songs. Only the host sees the full queue—your picks stay secret until revealed!</p>
+      <div id="room-error" class="error-box" style="display: none;"></div>
+
+      <label class="field-label">Your Name
+        <input id="guest-name" class="input" type="text" maxlength="32" placeholder="e.g. Alex" />
+      </label>
+
+      <form id="guest-search-form" class="add-form">
+        <div class="input-row">
+          <input id="guest-search-input" class="input" type="text" maxlength="120" placeholder="Search song or artist on YouTube…" required />
+          <button id="guest-search-btn" type="submit" class="btn btn-accent fixed-button">Search</button>
+        </div>
+        <div id="guest-search-results" class="search-results"></div>
+      </form>
+
+      <div class="or-divider">— or paste a YouTube video or playlist —</div>
+
+      <form id="guest-form" class="add-form">
+        <label class="field-label">YouTube Link
+          <input id="guest-url" class="input" type="text" maxlength="2048" placeholder="Video link or playlist link (up to 25 songs)" required />
+        </label>
+        <label class="field-label">Start Time (seconds, optional)
+          <input id="guest-start" class="input" type="number" min="0" max="86400" step="1" value="0" />
+        </label>
+        <button id="guest-submit-btn" class="btn btn-primary btn-large" type="submit">+ Add to Party Queue</button>
+        <div id="guest-error" class="error-box" style="display: none;"></div>
+        <div id="guest-success" class="success-box" style="display: none;"></div>
+      </form>
+    </section>
+
+    <section class="panel submissions-panel">
+      <h2 class="panel-title">Your Submissions in This Room</h2>
+      <div id="my-submissions" class="submissions-list">No songs submitted from this phone yet.</div>
+    </section>
+  </main>
+
+  <script src="/guest.js"></script>
+</body>
+</html>

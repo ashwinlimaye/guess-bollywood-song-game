@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TV Display — Guess Bollywood Song Game</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="tv-body">
+  <div id="audio-unlock-overlay" class="audio-unlock-overlay">
+    <div class="audio-unlock-card">
+      <h2 id="audio-overlay-title">Click Anywhere to Enable TV Audio</h2>
+      <p id="audio-overlay-copy">Browsers require one click before playing unmuted audio.<br />After clicking, cast this tab to your Chromecast TV!</p>
+      <button id="audio-unlock-button" class="btn btn-primary btn-large">Enable Audio & Ready TV</button>
+    </div>
+  </div>
+
+  <div id="tv-status-overlay" class="tv-status-overlay" style="display: none;">
+    <div class="audio-unlock-card">
+      <h2 id="tv-status-title">TV Disconnected</h2>
+      <p id="tv-status-copy">Reopen the TV display from the host controller.</p>
+    </div>
+  </div>
+
+  <div id="tv-connection-badge" class="tv-connection-badge" style="display: none;">Reconnecting…</div>
+
+  <div id="yt-stage" class="yt-stage">
+    <div class="yt-frame-wrap"><div id="yt-player"></div></div>
+    <div class="reveal-caption">
+      <div class="reveal-label">The Song Was</div>
+      <h1 id="reveal-title" class="reveal-title">Song Title</h1>
+      <div id="reveal-picked-by" class="tv-sub reveal-picked-by"></div>
+    </div>
+  </div>
+
+  <div id="tv-cover" class="tv-cover">
+    <div id="tv-game-name" class="tv-logo">Guess Bollywood Song Game</div>
+    <div id="view-idle">
+      <h1 id="idle-headline" class="tv-headline">Get Ready!</h1>
+      <p id="idle-sub" class="tv-sub">Waiting for host to start the next song…</p>
+    </div>
+    <div id="view-playing" class="playing-view">
+      <div class="countdown-ring-wrap">
+        <svg class="countdown-svg" viewBox="0 0 280 280">
+          <defs><linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#7c5cff" /><stop offset="100%" stop-color="#00e5a3" /></linearGradient></defs>
+          <circle class="countdown-bg" cx="140" cy="140" r="120" />
+          <circle id="countdown-progress" class="countdown-progress" cx="140" cy="140" r="120" />
+        </svg>
+        <div id="countdown-number" class="countdown-number">8</div>
+      </div>
+      <div class="eq-bars" aria-hidden="true"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>
+      <p class="tv-sub listen-copy">Listen closely…</p>
+    </div>
+    <div id="view-guessing" class="guessing-view">
+      <h1 class="tv-headline guess-pulse">Guess the Song!</h1>
+      <p class="tv-sub">Time’s up! Shout out your guesses before the reveal.</p>
+    </div>
+    <div id="view-revealed-title-only" class="revealed-title-view">
+      <div class="reveal-label reveal-title-label">The Song Was</div>
+      <h1 id="reveal-title-only" class="tv-headline reveal-title-only">Song Title</h1>
+      <div id="reveal-picked-by-only" class="tv-sub reveal-picked-by"></div>
+      <div class="eq-bars reveal-eq" aria-hidden="true"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>
+    </div>
+  </div>
+
+  <div id="tv-guest-qr-badge" class="tv-qr-badge" style="display: none;">
+    <img id="tv-guest-qr-img" alt="Scan to add songs" />
+    <span>Scan to add songs</span>
+  </div>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="/tv.js"></script>
+</body>
+</html>

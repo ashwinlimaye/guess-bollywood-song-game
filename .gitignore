@@ -1,0 +1,12 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+.DS_Store
+coverage/
+.playwright-mcp/
+
+# Private local party data. Never publish real guest names or queues.
+queue-data.json
